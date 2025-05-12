@@ -1,0 +1,152 @@
+package com.example.refeicoes.screen
+import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.example.refeicoes.componentes.InputTexto
+import com.example.refeicoes.ui.theme.GREEN
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import com.example.refeicoes.componentes.PressButtom
+import com.example.refeicoes.ui.theme.WHITE
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.Color
+import com.example.refeicoes.R
+
+
+
+@Composable
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@OptIn(ExperimentalMaterial3Api::class)
+fun LoginScreen( navController: NavController ){
+    Scaffold(
+        containerColor = WHITE,
+        topBar = {
+            TopAppBar(
+                title = {},
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = GREEN
+                ),
+                modifier = Modifier.height(25.dp)
+            )
+        },
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+        ) {
+            var email by remember {
+                mutableStateOf("")
+            }
+
+            var senha by remember {
+                mutableStateOf("")
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp, 32.dp, 0.dp, 0.dp)
+            ){
+                Text(
+                    text = "Sistema de refeições",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Normal
+                )
+            }
+            Image(
+                painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+                contentDescription = "Logo do app",
+                modifier = Modifier
+                    .height(200.dp)
+                    .width(1000.dp)
+                    .align(Alignment.CenterHorizontally)
+            )
+
+            InputTexto(
+                value = email,
+                onValueChange = {
+                    email = it
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp, 0.dp, 24.dp, 0.dp),
+                label = "Email",
+                maxLines = 1,
+                keyboardType = KeyboardType.Text,
+                isPassword = false
+            )
+            InputTexto(
+                value = senha,
+                onValueChange = {
+                    senha = it
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp, 16.dp, 24.dp, 0.dp),
+                label = "Senha",
+                maxLines = 1,
+                keyboardType = KeyboardType.Text,
+                isPassword = true
+            )
+            PressButtom(
+                onClick = { },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 32.dp, start = 24.dp, end = 24.dp)
+                    .height(56.dp),
+                texto = "Entrar"
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start,
+                modifier = Modifier.padding(28.dp, 56.dp, 24.dp, 0.dp)
+            ){
+                Text(
+                    text = "Esqueceu a senha?",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Normal
+                )
+                ClickableText(
+                    text = AnnotatedString("Recuperar senha"),
+                    onClick = { navController.navigate("recuperarSenha") },
+                    modifier = Modifier.padding(start = 84.dp),
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = Color(0xFF42A5F5),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+            }
+        }
+
+    }
+}
