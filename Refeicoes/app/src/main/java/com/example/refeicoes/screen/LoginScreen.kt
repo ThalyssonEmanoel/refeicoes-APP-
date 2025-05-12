@@ -30,6 +30,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import com.example.refeicoes.componentes.PressButtom
 import com.example.refeicoes.ui.theme.WHITE
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.Color
+import com.example.refeicoes.R
+
 
 
 @Composable
@@ -64,7 +72,9 @@ fun LoginScreen( navController: NavController ){
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth().padding(24.dp, 32.dp, 24.dp, 24.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp, 32.dp, 0.dp, 0.dp)
             ){
                 Text(
                     text = "Sistema de refeições",
@@ -72,6 +82,15 @@ fun LoginScreen( navController: NavController ){
                     fontWeight = FontWeight.Normal
                 )
             }
+            Image(
+                painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+                contentDescription = "Logo do app",
+                modifier = Modifier
+                    .height(200.dp)
+                    .width(1000.dp)
+                    .align(Alignment.CenterHorizontally)
+            )
+
             InputTexto(
                 value = email,
                 onValueChange = {
@@ -79,10 +98,11 @@ fun LoginScreen( navController: NavController ){
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp, 64.dp, 24.dp, 0.dp),
+                    .padding(24.dp, 0.dp, 24.dp, 0.dp),
                 label = "Email",
                 maxLines = 1,
-                keyboardType = KeyboardType.Text
+                keyboardType = KeyboardType.Text,
+                isPassword = false
             )
             InputTexto(
                 value = senha,
@@ -94,24 +114,38 @@ fun LoginScreen( navController: NavController ){
                     .padding(24.dp, 16.dp, 24.dp, 0.dp),
                 label = "Senha",
                 maxLines = 1,
-                keyboardType = KeyboardType.Text
+                keyboardType = KeyboardType.Text,
+                isPassword = true
+            )
+            PressButtom(
+                onClick = { },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 32.dp, start = 24.dp, end = 24.dp)
+                    .height(56.dp),
+                texto = "Entrar"
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start,
-                modifier = Modifier.padding(24.dp, 16.dp, 24.dp, 0.dp)
+                modifier = Modifier.padding(28.dp, 56.dp, 24.dp, 0.dp)
             ){
                 Text(
                     text = "Esqueceu a senha?",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Normal
                 )
+                ClickableText(
+                    text = AnnotatedString("Recuperar senha"),
+                    onClick = { navController.navigate("recuperarSenha") },
+                    modifier = Modifier.padding(start = 84.dp),
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = Color(0xFF42A5F5),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
             }
-            PressButtom(
-                onClick = { },
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 24.dp, end = 24.dp).height(56.dp),
-                texto = "Enviar"
-            )
         }
 
     }

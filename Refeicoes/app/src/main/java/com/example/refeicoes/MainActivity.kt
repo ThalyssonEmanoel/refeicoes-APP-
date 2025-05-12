@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.refeicoes.screen.LoginScreen
+import com.example.refeicoes.screen.RecuperarSenha
 import com.example.refeicoes.ui.theme.RefeicoesTheme
 
 class MainActivity : ComponentActivity() {
@@ -30,11 +31,11 @@ class MainActivity : ComponentActivity() {
                     ) {
                         LoginScreen(navController)
                     };
-//                    composable(
-//                        route = "nomeDoIdDaTela"
-//                    ) {
-//                        NomeDaTela(navController)
-//                    }
+                    composable(
+                        route = "recuperarSenha"
+                    ) {
+                        RecuperarSenha(navController)
+                    }
                 }
             }
         }
