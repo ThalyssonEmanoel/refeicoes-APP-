@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.refeicoes.screen.AlterarSenha
 import com.example.refeicoes.screen.LoginScreen
 import com.example.refeicoes.screen.RecuperarSenha
 import com.example.refeicoes.ui.theme.RefeicoesTheme
@@ -35,6 +36,11 @@ class MainActivity : ComponentActivity() {
                         route = "recuperarSenha"
                     ) {
                         RecuperarSenha(navController)
+                    };
+                    composable(
+                        route = "alterarSenha"
+                    ) {
+                        AlterarSenha(navController)
                     }
                 }
             }
