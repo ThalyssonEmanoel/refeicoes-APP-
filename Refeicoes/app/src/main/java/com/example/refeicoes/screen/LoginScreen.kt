@@ -121,7 +121,7 @@ fun LoginScreen( navController: NavController ){
                 isPassword = true
             )
             PressButtom(
-                onClick = { },
+                onClick = { navController.navigate("refeicao") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)
