@@ -38,6 +38,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.refeicoes.R
+import com.example.refeicoes.api.BaseCallback
+import com.example.refeicoes.dto.auth.LoginRequest
+import com.example.refeicoes.dto.auth.LoginResponse
+import okhttp3.Response
 
 /**
  * https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#Surface(kotlin.Boolean,kotlin.Function0,androidx.compose.ui.Modifier,kotlin.Boolean,androidx.compose.ui.graphics.Shape,androidx.compose.ui.graphics.Color,androidx.compose.ui.graphics.Color,androidx.compose.ui.unit.Dp,androidx.compose.ui.unit.Dp,androidx.compose.foundation.BorderStroke,androidx.compose.foundation.interaction.MutableInteractionSource,kotlin.Function0)
@@ -121,13 +125,29 @@ fun LoginScreen( navController: NavController ){
                 isPassword = true
             )
             PressButtom(
-                onClick = { },
+                onClick = {
+                    val request = LoginRequest(email = email, senha = senha)
+                    RetrofitClient.apiService.login(request)
+                        .enqueue(object : BaseCallback<LoginResponse>() {
+                            override fun onSuccess(response: Response<LoginResponse>) {
+                                val loginData = response.body()?.data
+                                // Aqui você pode salvar o token, usuário, navegar, etc.
+                                println("Login com sucesso! Usuário: ${loginData?.usuario?.nome}")
+                                // Exemplo: navController.navigate("home")
+                            }
+
+                            override fun onError(errorMessage: String) {
+                                println("Erro no login: $errorMessage")
+                            }
+                        })
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)
                     .height(56.dp),
                 texto = "Entrar"
             )
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start,
