@@ -121,12 +121,13 @@ fun LoginScreen( navController: NavController ){
                 isPassword = true
             )
             PressButtom(
-                onClick = { },
+                onClick = { navController.navigate( "relarioScreen") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)
                     .height(56.dp),
                 texto = "Entrar"
+
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
