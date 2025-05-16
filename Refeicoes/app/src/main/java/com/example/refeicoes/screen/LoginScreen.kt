@@ -36,12 +36,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.refeicoes.R
 import com.example.refeicoes.api.BaseCallback
+import com.example.refeicoes.api.RetrofitClient
 import com.example.refeicoes.dto.auth.LoginRequest
 import com.example.refeicoes.dto.auth.LoginResponse
-import okhttp3.Response
+import retrofit2.Response
 
 /**
  * https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#Surface(kotlin.Boolean,kotlin.Function0,androidx.compose.ui.Modifier,kotlin.Boolean,androidx.compose.ui.graphics.Shape,androidx.compose.ui.graphics.Color,androidx.compose.ui.graphics.Color,androidx.compose.ui.unit.Dp,androidx.compose.ui.unit.Dp,androidx.compose.foundation.BorderStroke,androidx.compose.foundation.interaction.MutableInteractionSource,kotlin.Function0)

@@ -1,5 +1,7 @@
 package com.example.refeicoes.api
 
+
+import com.example.refeicoes.BuildConfig
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
