@@ -10,6 +10,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.refeicoes.screen.AlterarSenha
 import com.example.refeicoes.screen.LoginScreen
 import com.example.refeicoes.screen.RecuperarSenha
+import com.example.refeicoes.screen.Refeicao
 import com.example.refeicoes.ui.theme.RefeicoesTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,6 +42,11 @@ class MainActivity : ComponentActivity() {
                     ) {
                         AlterarSenha(navController)
                     }
+                    composable(
+                        route = "refeicao"
+                    ){
+                      Refeicao(navController)
+                    };
                 }
             }
         }
