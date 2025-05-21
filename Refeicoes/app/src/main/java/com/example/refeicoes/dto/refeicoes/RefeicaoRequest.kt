@@ -1,5 +1,5 @@
 package com.example.refeicoes.dto.refeicoes
 
-class RefeicaoRequest {
-    //val matricula: String
-}
+data class RefeicaoRequest (
+    val matricula: String
+)

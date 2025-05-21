@@ -1,5 +1,6 @@
 package com.example.refeicoes.screen
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -16,8 +17,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.refeicoes.R
+import com.example.refeicoes.api.BaseCallback
+import com.example.refeicoes.api.RetrofitClient
 import com.example.refeicoes.componentes.MenuDrawer
 import com.example.refeicoes.componentes.QRCodeScannerView
+import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
+import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
+import retrofit2.Response
 
 @Composable
 fun Refeicao(navController: NavController) {
@@ -39,8 +45,7 @@ fun Refeicao(navController: NavController) {
         var mensagem by remember { mutableStateOf("") }
         var ultimaMatriculaLida by remember { mutableStateOf("") }
 
-        val alunosAutorizados = listOf("2023103070029", "2023103070030", "2023103070031")
-
+        val acessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODJkMmY0NzNkMjBhYTQwMmRhM2NlODkiLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImlhdCI6MTc0NzgwNTI2NCwiZXhwIjoxNzQ3ODMwNDY0fQ.8nV2BAA3r12chaFd-rGq6HQbgxb5LW6XKJBsOpTEelI"
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -55,12 +60,34 @@ fun Refeicao(navController: NavController) {
                     ultimaMatriculaLida = scannedCode
                     qrCodeValue = scannedCode
 
-                    if (alunosAutorizados.contains(scannedCode)) {
-                        refeicoesCadastradas++
-                        mensagem = "Refeição cadastrada!"
-                    } else {
-                        mensagem = "Aluno não autorizado a almoçar."
-                    }
+                    // Cria o corpo da requisição com a matrícula do aluno
+                    val request = RefeicaoRequest(matricula = qrCodeValue)
+
+                    // Recupera o token salvo (exemplo: do SharedPreferences ou outro lugar)
+                    val token = "Bearer ${acessToken}"
+
+                    // Envia requisição com token no header
+                    RetrofitClient.apiService.refeicoes(token, request)
+                        .enqueue(object : BaseCallback<RefeicaoResponse>() {
+                            override fun onSuccess(response: Response<RefeicaoResponse>) {
+                                val mensagemApi = response.body()?.message
+                                val codeRequisicao = response.body()?.code
+                                Log.d("MeuApp", "Mensagem da API: $mensagemApi")
+
+                                if (codeRequisicao == 201) {
+                                    refeicoesCadastradas++
+                                    mensagem = "Refeição cadastrada!"
+                                }
+                            //                                else {
+//                                    mensagem = "Aluno não autorizado a almoçar."
+//                                }
+                            }
+
+                            override fun onError(errorMessage: String) {
+                                Log.d("MeuApp", "Erro na requisição: $errorMessage")
+                                mensagem = errorMessage
+                            }
+                        })
                 }
             })
 

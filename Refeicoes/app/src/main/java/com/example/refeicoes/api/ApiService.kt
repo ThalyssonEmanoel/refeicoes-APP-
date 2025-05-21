@@ -7,6 +7,7 @@ import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
 import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface ApiService {
@@ -19,5 +20,5 @@ interface ApiService {
     fun recoverPassword(@Body request: RecoverPasswordRequest): Call<RecoverPasswordResponse>
 
     @POST("/refeicoes")
-    fun refeicoes(@Body request: RefeicaoRequest): Call<RefeicaoResponse>
+    fun refeicoes( @Header("Authorization") token: String, @Body request: RefeicaoRequest): Call<RefeicaoResponse>
 }

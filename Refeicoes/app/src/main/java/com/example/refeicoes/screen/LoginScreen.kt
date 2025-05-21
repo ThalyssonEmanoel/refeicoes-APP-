@@ -36,7 +36,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.refeicoes.R
 import com.example.refeicoes.api.BaseCallback
 import com.example.refeicoes.api.RetrofitClient
