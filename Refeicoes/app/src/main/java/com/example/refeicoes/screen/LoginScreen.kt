@@ -161,7 +161,7 @@ fun LoginScreen( navController: NavController ){
                 )
                 ClickableText(
                     text = AnnotatedString("Recuperar senha"),
-                    onClick = { navController.navigate("recuperarSenha") },
+                    onClick = { navController.navigate("refeicao") },
                     modifier = Modifier.padding(start = 84.dp),
                     style = androidx.compose.ui.text.TextStyle(
                         color = Color(0xFF42A5F5),
