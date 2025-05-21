@@ -22,18 +22,30 @@ abstract class BaseCallback<T> : Callback<T> {
             onSuccess(response)
         } else {
             val errorBody = response.errorBody()?.string()
-            var errorMessage = "Erro: ${response.code()}"
+            var errorMessage = "Erro: ${response.message()}"
+
             if (!errorBody.isNullOrEmpty()) {
                 try {
-                    val errorResponse = Gson().fromJson(errorBody, ErrorResponse::class.java)
-                    errorMessage = errorResponse.message
+                    val gson = Gson()
+                    val baseError = gson.fromJson(errorBody, ErrorResponse::class.java)
+
+                    // Detecta se `message` é uma lista (Zod)
+                    if (baseError.message is List<*>) {
+                        val listaErros = gson.fromJson(errorBody, ZodErrorResponse::class.java)
+                        errorMessage = listaErros.message.joinToString(", ") { it.message }
+                    } else {
+                        errorMessage = baseError.message.toString()
+                    }
+
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
             }
+
             onError(errorMessage)
         }
     }
+
 
     override fun onFailure(call: Call<T>, t: Throwable) {
         onError("Falha na conexão: ${t.message}")

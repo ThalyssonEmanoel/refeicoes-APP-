@@ -1,5 +1,6 @@
 package com.example.refeicoes.screen
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.refeicoes.R
 import com.example.refeicoes.api.BaseCallback
@@ -53,6 +55,8 @@ import retrofit2.Response
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 fun LoginScreen( navController: NavController ){
+    val context = LocalContext.current
+
     Scaffold(
         containerColor = WHITE,
     ) { paddingValues ->
@@ -125,10 +129,16 @@ fun LoginScreen( navController: NavController ){
                             override fun onSuccess(response: Response<LoginResponse>) {
                                 val loginData = response.body()?.data
                                 println("Login com sucesso! Usuário: ${loginData?.usuario?.nome}")
-                                navController.navigate("refeicao") // Redirecionamento temporário
+                                navController.navigate("refeicao") {
+                                    popUpTo("login") { inclusive = true }
+                                }
                             }
                             override fun onError(errorMessage: String) {
-                                println("Erro no login: $errorMessage")
+                                Toast.makeText(
+                                    context,
+                                    errorMessage,
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
                         })
                 },
@@ -151,7 +161,7 @@ fun LoginScreen( navController: NavController ){
                 )
                 ClickableText(
                     text = AnnotatedString("Recuperar senha"),
-                    onClick = { navController.navigate("recuperarSenha") },
+                    onClick = { navController.navigate("recuperarSenha") { popUpTo("login") { inclusive = true }}},
                     modifier = Modifier.padding(start = 84.dp),
                     style = androidx.compose.ui.text.TextStyle(
                         color = Color(0xFF42A5F5),
