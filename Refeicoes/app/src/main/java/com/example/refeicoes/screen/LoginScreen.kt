@@ -55,15 +55,6 @@ import retrofit2.Response
 fun LoginScreen( navController: NavController ){
     Scaffold(
         containerColor = WHITE,
-        topBar = {
-            TopAppBar(
-                title = {},
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = GREEN
-                ),
-                modifier = Modifier.height(25.dp)
-            )
-        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -134,9 +125,8 @@ fun LoginScreen( navController: NavController ){
                             override fun onSuccess(response: Response<LoginResponse>) {
                                 val loginData = response.body()?.data
                                 println("Login com sucesso! Usuário: ${loginData?.usuario?.nome}")
-                                navController.navigate("recuperarSenha") // Redirecionamento temporário
+                                navController.navigate("refeicao") // Redirecionamento temporário
                             }
-
                             override fun onError(errorMessage: String) {
                                 println("Erro no login: $errorMessage")
                             }

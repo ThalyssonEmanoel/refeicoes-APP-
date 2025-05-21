@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.refeicoes.route.Routes
 import com.example.refeicoes.screen.AlterarSenha
 import com.example.refeicoes.screen.LoginScreen
 import com.example.refeicoes.screen.RecuperarSenha
@@ -16,37 +17,25 @@ import com.example.refeicoes.ui.theme.RefeicoesTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-        )
+        enableEdgeToEdge()
+
         setContent {
-            /**
-             * @RefeicoesTheme Logo de início já é obrigatório definir o navController, depois utiliza o NavHost, nele irá ser passado a instância do navController e qual tela que será iniciada ao abrir o app
-             * composable serve para definir as rotase logo depois terá que chamar a classe que será essa rota, "loginScreen" é um id para a classe "loginScreen"
-             * */
             RefeicoesTheme {
                 val navController = rememberNavController()
 
-                NavHost(navController = navController, startDestination = "loginScreen") {
-                    composable(
-                        route = "loginScreen"
-                    ) {
+                NavHost(navController = navController, startDestination = Routes.LOGIN) {
+                    composable(route = Routes.LOGIN) {
                         LoginScreen(navController)
-                    };
-                    composable(
-                        route = "recuperarSenha"
-                    ) {
+                    }
+                    composable(route = Routes.RECUPERAR_SENHA) {
                         RecuperarSenha(navController)
-                    };
-                    composable(
-                        route = "alterarSenha"
-                    ) {
+                    }
+                    composable(route = Routes.ALTERAR_SENHA) {
                         AlterarSenha(navController)
                     }
-                    composable(
-                        route = "refeicao"
-                    ){
-                      Refeicao(navController)
-                    };
+                    composable(route = Routes.REFEICAO) {
+                        Refeicao(navController)
+                    }
                 }
             }
         }
