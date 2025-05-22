@@ -10,7 +10,10 @@ object RetrofitClient {
     private const val BASE_URL = BuildConfig.API_BASE_URL
 
     // Cliente HTTP com timeouts aumentados
-    private val okHttpClient = OkHttpClient.Builder()
+    private val okHttpClient = OkHttpClient
+        .Builder()
+//        .addInterceptor(AuthInterceptor(context))    // intercepta para adicionar token no header
+//        .authenticator(TokenAuthenticator(context))  // autentica e renova token se receber 401
         .connectTimeout(30, TimeUnit.SECONDS) // tempo para conectar
         .readTimeout(30, TimeUnit.SECONDS)    // tempo para ler resposta
         .writeTimeout(30, TimeUnit.SECONDS)   // tempo para enviar requisição, sim eu sei VAI DEMORAR MUITO

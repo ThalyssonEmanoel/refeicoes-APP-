@@ -1,5 +1,7 @@
 package com.example.refeicoes.screen
 import android.annotation.SuppressLint
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,8 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,24 +24,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.refeicoes.componentes.InputTexto
-import com.example.refeicoes.ui.theme.GREEN
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import com.example.refeicoes.componentes.PressButtom
 import com.example.refeicoes.ui.theme.WHITE
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import com.example.refeicoes.R
 import com.example.refeicoes.api.BaseCallback
 import com.example.refeicoes.api.RetrofitClient
-import com.example.refeicoes.dto.auth.LoginRequest
-import com.example.refeicoes.dto.auth.LoginResponse
+import com.example.refeicoes.api.model.auth.Login.LoginRequest
+import com.example.refeicoes.api.model.auth.Login.LoginResponse
 import retrofit2.Response
 
 
@@ -53,17 +54,10 @@ import retrofit2.Response
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 fun LoginScreen( navController: NavController ){
+    val context = LocalContext.current
+
     Scaffold(
         containerColor = WHITE,
-        topBar = {
-            TopAppBar(
-                title = {},
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = GREEN
-                ),
-                modifier = Modifier.height(25.dp)
-            )
-        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -134,11 +128,17 @@ fun LoginScreen( navController: NavController ){
                             override fun onSuccess(response: Response<LoginResponse>) {
                                 val loginData = response.body()?.data
                                 println("Login com sucesso! Usuário: ${loginData?.usuario?.nome}")
-                                navController.navigate("recuperarSenha") // Redirecionamento temporário
+                                navController.navigate("refeicao") {
+                                    popUpTo("loginScreen") { inclusive = true }
+                                }
                             }
-
                             override fun onError(errorMessage: String) {
-                                println("Erro no login: $errorMessage")
+                                Toast.makeText(
+                                    context,
+                                    errorMessage,
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                Log.e("Login","Erro ao logar")
                             }
                         })
                 },
@@ -150,26 +150,32 @@ fun LoginScreen( navController: NavController ){
             )
 
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start,
-                modifier = Modifier.padding(28.dp, 56.dp, 24.dp, 0.dp)
-            ){
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 32.dp ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = "Esqueceu a senha?",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Normal
                 )
+                Spacer(modifier = Modifier.weight(1f))
                 ClickableText(
                     text = AnnotatedString("Recuperar senha"),
-                    onClick = { navController.navigate("recuperarSenha") },
-                    modifier = Modifier.padding(start = 84.dp),
-                    style = androidx.compose.ui.text.TextStyle(
+                    onClick = {
+                        navController.navigate("recuperarSenha") {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    },
+                    style = TextStyle(
                         color = Color(0xFF42A5F5),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 )
             }
+
         }
     }
 }

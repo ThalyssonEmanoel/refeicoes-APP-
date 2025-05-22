@@ -1,5 +1,6 @@
 package com.example.refeicoes.screen
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,16 +31,22 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.refeicoes.api.BaseCallback
+import com.example.refeicoes.api.RetrofitClient
+import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordRequest
+import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordResponse
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.plataformaFontBlack
+import retrofit2.Response
 
 
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 fun RecuperarSenha(navController: NavController) {
+    val context = LocalContext.current
     Scaffold(
         containerColor = WHITE,
         topBar = {
@@ -56,7 +63,9 @@ fun RecuperarSenha(navController: NavController) {
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate("loginScreen") }) {
+                    IconButton(onClick = { navController.navigate("loginScreen"){
+                        popUpTo("recuperarSenha") { inclusive = true }
+                    } }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar"
@@ -103,7 +112,25 @@ fun RecuperarSenha(navController: NavController) {
             )
 
             PressButtom(
-                onClick = { navController.navigate("alterarSenha") },
+                onClick = {
+                    val request = RecoverPasswordRequest(email = email)
+                    RetrofitClient.apiService.recoverPassword(request)
+                        .enqueue(object : BaseCallback<RecoverPasswordResponse>() {
+                            override fun onSuccess(response: Response<RecoverPasswordResponse>) {
+                                println("Indo para a tela de recuperar senha!")
+                                navController.navigate("alterarSenha") {
+                                    popUpTo("recuperarSenha") { inclusive = true }
+                                }
+                            }
+                            override fun onError(errorMessage: String) {
+                                Toast.makeText(
+                                    context,
+                                    errorMessage,
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        })
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)
