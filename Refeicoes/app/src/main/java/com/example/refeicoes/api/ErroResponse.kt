@@ -10,3 +10,9 @@ data class ErroDetalhado(
     val path: String,
     val message: String
 )
+//Erro do zod é diferente dos erros normais que nós temos
+data class ZodErrorResponse(
+    val code: Int,
+    val message: List<ErroDetalhado>
+)
+

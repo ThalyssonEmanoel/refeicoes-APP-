@@ -1,5 +1,6 @@
 package com.example.refeicoes.screen
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,16 +29,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import com.example.refeicoes.api.BaseCallback
+import com.example.refeicoes.api.RetrofitClient
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.plataformaFontBlack
 import com.example.refeicoes.componentes.Dialog
+import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordRequest
+import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordResponse
+import retrofit2.Response
 
 
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 fun AlterarSenha( navController: NavController ){
+    val context = LocalContext.current
     Scaffold(
         containerColor = WHITE,
         topBar = {
@@ -55,7 +63,10 @@ fun AlterarSenha( navController: NavController ){
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate("loginScreen") }) {
+                    IconButton(onClick = {
+                        navController.navigate("recuperarSenha"){
+                        popUpTo("alterarSenha") { inclusive = true }
+                    }}) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Localized description"
@@ -77,13 +88,13 @@ fun AlterarSenha( navController: NavController ){
             var email by remember {
                 mutableStateOf("")
             }
-            var codigo by remember {
+            var code by remember {
                 mutableStateOf("")
             }
             var senha by remember { mutableStateOf("")}
             if (showDialog) {
                 Dialog(
-                    texto = "Digite seu e-mail cadastrado. Enviaremos um link para redefinir sua senha.",
+                    texto = "Enviamos um código para o seu email.",
                     onDismissRequest = { showDialog = false }
                 )
             }
@@ -101,9 +112,9 @@ fun AlterarSenha( navController: NavController ){
                 isPassword = false
             )
             InputTexto(
-                value = codigo,
+                value = code,
                 onValueChange = {
-                    codigo = it
+                    code = it
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -121,13 +132,33 @@ fun AlterarSenha( navController: NavController ){
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp, 16.dp, 24.dp, 0.dp),
-                label = "Senha",
+                label = "Nova senha",
                 maxLines = 1,
                 keyboardType = KeyboardType.Text,
                 isPassword = true
             )
             PressButtom(
-                onClick = { },
+                onClick = {
+                    val request = ResetPasswordRequest(email = email, code = code.toInt(), senha = senha)
+                    RetrofitClient.apiService.resetPassword(request)
+                        .enqueue(object : BaseCallback<ResetPasswordResponse>() {
+                            override fun onSuccess(response: Response<ResetPasswordResponse>) {
+                                println("Sucesso!")
+                                Toast.makeText(
+                                    context,
+                                    "Sua senha foi alterada com sucesso!",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            override fun onError(errorMessage: String) {
+                                Toast.makeText(
+                                    context,
+                                    errorMessage,
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        })
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)

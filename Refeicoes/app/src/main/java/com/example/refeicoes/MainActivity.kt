@@ -7,7 +7,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.refeicoes.route.Routes
 import com.example.refeicoes.screen.AlterarSenha
 import com.example.refeicoes.screen.LoginScreen
 import com.example.refeicoes.screen.RecuperarSenha
@@ -23,17 +22,17 @@ class MainActivity : ComponentActivity() {
             RefeicoesTheme {
                 val navController = rememberNavController()
 
-                NavHost(navController = navController, startDestination = Routes.LOGIN) {
-                    composable(route = Routes.LOGIN) {
+                NavHost(navController = navController, startDestination = "loginScreen") {
+                    composable("loginScreen") {
                         LoginScreen(navController)
                     }
-                    composable(route = Routes.RECUPERAR_SENHA) {
+                    composable("recuperarSenha") {
                         RecuperarSenha(navController)
                     }
-                    composable(route = Routes.ALTERAR_SENHA) {
+                    composable("alterarSenha") {
                         AlterarSenha(navController)
                     }
-                    composable(route = Routes.REFEICAO) {
+                    composable("refeicao") {
                         Refeicao(navController)
                     }
                 }
