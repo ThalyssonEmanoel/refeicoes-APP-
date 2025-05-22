@@ -1,4 +1,4 @@
-package com.example.refeicoes.dto.auth
+package com.example.refeicoes.api.model.auth.Login
 
 /**
  * Classe principal que representa a resposta do login.

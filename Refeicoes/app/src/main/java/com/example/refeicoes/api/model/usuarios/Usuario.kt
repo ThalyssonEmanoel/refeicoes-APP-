@@ -1,4 +1,4 @@
-package com.example.refeicoes.dto.usuarios
+package com.example.refeicoes.api.model.usuarios
 
 
 /**
