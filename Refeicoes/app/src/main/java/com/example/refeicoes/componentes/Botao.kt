@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.refeicoes.ui.theme.GREEN
-import com.example.refeicoes.ui.theme.plataformaFontBlack
+import com.example.refeicoes.ui.theme.WHITE
 
 @Composable
 fun PressButtom(
@@ -21,7 +21,7 @@ fun PressButtom(
         modifier,
         colors = ButtonDefaults.buttonColors(
             containerColor = GREEN,
-            contentColor = plataformaFontBlack
+            contentColor = WHITE
         )
     ){
         Text(text = texto, fontWeight = FontWeight.Bold, fontSize = 18.sp)
