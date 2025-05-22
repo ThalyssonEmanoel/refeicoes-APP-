@@ -4,11 +4,7 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,7 +24,9 @@ fun InputTexto(
     label: String,
     maxLines: Int,
     keyboardType: KeyboardType,
-    isPassword: Boolean = false
+    isPassword: Boolean = false,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    readOnly: Boolean = false// Novo parâmetroreadOnly: Boolean = false
 ) {
     val customTextSelectionColors = TextSelectionColors(
         handleColor = Color.Black,
@@ -50,16 +48,25 @@ fun InputTexto(
             ),
             visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
             trailingIcon = {
-                if (isPassword) {
-                    val iconRes = if (passwordVisible) R.drawable.baseline_visibility_off_24 else R.drawable.baseline_visibility_24
-                    val contentDescRes = if (passwordVisible) R.string.hide_password else R.string.show_password
+                when {
+                    isPassword -> {
+                        val iconRes = if (passwordVisible)
+                            R.drawable.baseline_visibility_off_24
+                        else
+                            R.drawable.baseline_visibility_24
+                        val contentDescRes = if (passwordVisible)
+                            R.string.hide_password
+                        else
+                            R.string.show_password
 
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(
-                            painter = painterResource(id = iconRes),
-                            contentDescription = stringResource(id = contentDescRes)
-                        )
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                painter = painterResource(id = iconRes),
+                                contentDescription = stringResource(id = contentDescRes)
+                            )
+                        }
                     }
+                    trailingIcon != null -> trailingIcon() // Usa o ícone externo se fornecido
                 }
             },
             colors = OutlinedTextFieldDefaults.colors(
@@ -70,7 +77,8 @@ fun InputTexto(
                 disabledContainerColor = WHITE,
                 errorContainerColor = WHITE,
                 focusedLabelColor = GREEN
-            )
+            ),
+            readOnly = readOnly
         )
     }
 }
