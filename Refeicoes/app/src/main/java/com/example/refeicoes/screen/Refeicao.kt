@@ -21,6 +21,7 @@ import com.example.refeicoes.api.BaseCallback
 import com.example.refeicoes.api.RetrofitClient
 import com.example.refeicoes.componentes.MenuDrawer
 import com.example.refeicoes.componentes.QRCodeScannerView
+import com.example.refeicoes.dto.refeicoes.EstudanteSimplificado
 import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
 import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
 import retrofit2.Response
@@ -44,8 +45,10 @@ fun Refeicao(navController: NavController) {
         var refeicoesCadastradas by remember { mutableIntStateOf(0) }
         var mensagem by remember { mutableStateOf("") }
         var ultimaMatriculaLida by remember { mutableStateOf("") }
+        var aluno by remember { mutableStateOf<EstudanteSimplificado?>(null) }
 
-        val acessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODJkMmY0NzNkMjBhYTQwMmRhM2NlODkiLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImlhdCI6MTc0NzgwNTI2NCwiZXhwIjoxNzQ3ODMwNDY0fQ.8nV2BAA3r12chaFd-rGq6HQbgxb5LW6XKJBsOpTEelI"
+        val acessToken = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODJlMTRkZjg4NTAxMmFhM2RiZWVmOTkiLCJub21lIjoiQWRtaW4iLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImF0aXZvIjp0cnVlLCJncnVwbyI6IjY4MmUxNGRmODg1MDEyYWEzZGJlZWY2YyIsImlhdCI6MTc0Nzg5MjQzMSwiZXhwIjoxNzQ3OTQ2NDMxfQ.yBtPWxHqjPyv1VaeOc95QjqVUWnGQ2r5EWiBgFr-XJ0"
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -60,27 +63,19 @@ fun Refeicao(navController: NavController) {
                     ultimaMatriculaLida = scannedCode
                     qrCodeValue = scannedCode
 
-                    // Cria o corpo da requisição com a matrícula do aluno
                     val request = RefeicaoRequest(matricula = qrCodeValue)
 
-                    // Recupera o token salvo (exemplo: do SharedPreferences ou outro lugar)
-                    val token = "Bearer ${acessToken}"
-
-                    // Envia requisição com token no header
-                    RetrofitClient.apiService.refeicoes(token, request)
+                    RetrofitClient.apiService.refeicoes(acessToken, request)
                         .enqueue(object : BaseCallback<RefeicaoResponse>() {
                             override fun onSuccess(response: Response<RefeicaoResponse>) {
-                                val mensagemApi = response.body()?.message
-                                val codeRequisicao = response.body()?.code
-                                Log.d("MeuApp", "Mensagem da API: $mensagemApi")
+                                val data = response.body()?.data
+                                val estudante = data?.dadosAluno?.firstOrNull()
+                                aluno = estudante
+                                refeicoesCadastradas = data?.refeicoesHoje ?: 0
 
-                                if (codeRequisicao == 201) {
-                                    refeicoesCadastradas++
+                                if (response.body()?.code == 201) {
                                     mensagem = "Refeição cadastrada!"
                                 }
-                            //                                else {
-//                                    mensagem = "Aluno não autorizado a almoçar."
-//                                }
                             }
 
                             override fun onError(errorMessage: String) {
@@ -121,7 +116,7 @@ fun Refeicao(navController: NavController) {
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                if (qrCodeValue.isNotEmpty()) {
+                if (aluno != null) {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth(),
@@ -138,9 +133,9 @@ fun Refeicao(navController: NavController) {
                                     .weight(1f)
                                     .align(Alignment.CenterVertically)
                             ) {
-                                Text("Nome do Aluno: Lucas Fernandes da Silva", fontWeight = FontWeight.Bold)
-                                Text("Matrícula: $qrCodeValue")
-                                Text("Edificações 2A")
+                                Text("Nome do Aluno: ${aluno?.nome}", fontWeight = FontWeight.Bold)
+                                Text("Matrícula: ${aluno?.matricula}")
+                                Text("Turma: ${aluno?.turma?.descricao}")
                             }
                             Image(
                                 painter = painterResource(R.drawable.ic_launcher_foreground),
