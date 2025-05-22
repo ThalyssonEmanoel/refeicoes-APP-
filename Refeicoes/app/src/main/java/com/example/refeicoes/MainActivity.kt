@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.refeicoes.screen.AlterarSenha
+import com.example.refeicoes.screen.ListaRelatorioScreen
 import com.example.refeicoes.screen.LoginScreen
 import com.example.refeicoes.screen.RecuperarSenha
 import com.example.refeicoes.screen.RelatorioScreen
@@ -47,6 +48,11 @@ class MainActivity : ComponentActivity() {
                         route = "relarioScreen"
                     ) {
                         RelatorioScreen(navController)
+                    }
+                    composable(
+                        route = "listaRelatorioScreen"
+                    ) {
+                        ListaRelatorioScreen(navController)
                     };
                 }
             }

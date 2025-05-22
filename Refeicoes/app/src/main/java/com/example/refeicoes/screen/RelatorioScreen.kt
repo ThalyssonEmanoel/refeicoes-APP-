@@ -129,9 +129,7 @@ fun RelatorioScreen(navController: NavController) {
             )
 
             PressButtom(
-                onClick = {
-                    // Ação para gerar relatório
-                },
+                onClick = { navController.navigate("listaRelatorioScreen")},
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)
