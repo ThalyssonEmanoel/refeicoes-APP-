@@ -21,9 +21,11 @@ import com.example.refeicoes.api.BaseCallback
 import com.example.refeicoes.api.RetrofitClient
 import com.example.refeicoes.componentes.MenuDrawer
 import com.example.refeicoes.componentes.QRCodeScannerView
-import com.example.refeicoes.dto.refeicoes.EstudanteSimplificado
+import com.example.refeicoes.dto.estudantes.EstudanteResponse
 import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
 import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
+import com.example.refeicoes.dto.refeicoes.EstudanteSimplificadoSimples
+import com.example.refeicoes.dto.refeicoes.TurmaSimples
 import retrofit2.Response
 
 @Composable
@@ -45,9 +47,9 @@ fun Refeicao(navController: NavController) {
         var refeicoesCadastradas by remember { mutableIntStateOf(0) }
         var mensagem by remember { mutableStateOf("") }
         var ultimaMatriculaLida by remember { mutableStateOf("") }
-        var aluno by remember { mutableStateOf<EstudanteSimplificado?>(null) }
+        var aluno by remember { mutableStateOf<EstudanteSimplificadoSimples?>(null) }
 
-        val acessToken = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODJlMTRkZjg4NTAxMmFhM2RiZWVmOTkiLCJub21lIjoiQWRtaW4iLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImF0aXZvIjp0cnVlLCJncnVwbyI6IjY4MmUxNGRmODg1MDEyYWEzZGJlZWY2YyIsImlhdCI6MTc0Nzg5MjQzMSwiZXhwIjoxNzQ3OTQ2NDMxfQ.yBtPWxHqjPyv1VaeOc95QjqVUWnGQ2r5EWiBgFr-XJ0"
+        val acessToken = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODJmM2VmYTZjOGEwMmYxMTlhZGIxNjYiLCJub21lIjoiQWRtaW4iLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImF0aXZvIjp0cnVlLCJncnVwbyI6IjY4MmYzZWZhNmM4YTAyZjExOWFkYjEzOSIsImlhdCI6MTc0Nzk3MTA4NSwiZXhwIjoxNzQ4MDI1MDg1fQ.6VkJBlo4sxspX33_4ycvfWSEulXqVJlbLNEtWohDs7E"
 
         Column(
             modifier = Modifier
@@ -57,7 +59,7 @@ fun Refeicao(navController: NavController) {
             verticalArrangement = Arrangement.SpaceBetween
         ) {
 
-            // Parte superior: scanner
+            // Scanner QR Code
             QRCodeScannerView(onCodeScanned = { scannedCode ->
                 if (scannedCode != ultimaMatriculaLida) {
                     ultimaMatriculaLida = scannedCode
@@ -70,7 +72,13 @@ fun Refeicao(navController: NavController) {
                             override fun onSuccess(response: Response<RefeicaoResponse>) {
                                 val data = response.body()?.data
                                 val estudante = data?.dadosAluno?.firstOrNull()
-                                aluno = estudante
+                                estudante?.let {
+                                    aluno = EstudanteSimplificadoSimples(
+                                        matricula = it.matricula,
+                                        nome = it.nome,
+                                        turma = TurmaSimples(it.turma.descricao)
+                                    )
+                                }
                                 refeicoesCadastradas = data?.refeicoesHoje ?: 0
 
                                 if (response.body()?.code == 201) {
@@ -79,14 +87,37 @@ fun Refeicao(navController: NavController) {
                             }
 
                             override fun onError(errorMessage: String) {
-                                Log.d("MeuApp", "Erro na requisição: $errorMessage")
+                                // Zera os dados antigos
+                                aluno = null
+
+                                val estudanteRequest = qrCodeValue
+                                RetrofitClient.apiService.estudantes(acessToken, estudanteRequest)
+                                    .enqueue(object : BaseCallback<EstudanteResponse>() {
+                                        override fun onSuccess(response: Response<EstudanteResponse>) {
+                                            val estudante = response.body()?.data?.data?.firstOrNull()
+                                            if(estudante != null) {
+                                                aluno = EstudanteSimplificadoSimples(
+                                                    nome = estudante.nome,
+                                                    matricula = estudante.matricula,
+                                                    turma = TurmaSimples(estudante.turma.descricao)
+                                                )
+                                            } else {
+                                                aluno = null // Garante que zere se a lista vier vazia
+                                            }
+                                        }
+
+                                        override fun onError(errorMessage: String) {
+                                            aluno = null // Garante que o card suma em qualquer erro
+                                        }
+                                    })
+
                                 mensagem = errorMessage
                             }
                         })
                 }
             })
 
-            // Parte inferior: mensagens, informações e contador
+            // Mensagens e informações do aluno
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -118,8 +149,7 @@ fun Refeicao(navController: NavController) {
 
                 if (aluno != null) {
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(4.dp)
                     ) {
                         Row(

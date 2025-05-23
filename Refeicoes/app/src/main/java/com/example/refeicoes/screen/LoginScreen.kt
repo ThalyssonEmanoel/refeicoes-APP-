@@ -133,7 +133,7 @@ fun LoginScreen( navController: NavController ){
                             override fun onSuccess(response: Response<LoginResponse>) {
                                 val loginData = response.body()?.data
                                 println("Login com sucesso! Usuário: ${loginData?.usuario?.nome}")
-                                navController.navigate("recuperarSenha") // Redirecionamento temporário
+                                navController.navigate("refeicao") // Redirecionamento temporário
                             }
 
                             override fun onError(errorMessage: String) {
@@ -160,7 +160,7 @@ fun LoginScreen( navController: NavController ){
                 )
                 ClickableText(
                     text = AnnotatedString("Recuperar senha"),
-                    onClick = { navController.navigate("refeicao") },
+                    onClick = { navController.navigate("recuperarSenha") },
                     modifier = Modifier.padding(start = 84.dp),
                     style = androidx.compose.ui.text.TextStyle(
                         color = Color(0xFF42A5F5),

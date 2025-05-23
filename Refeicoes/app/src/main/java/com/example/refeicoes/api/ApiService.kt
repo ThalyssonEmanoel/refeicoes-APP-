@@ -3,12 +3,16 @@ import com.example.refeicoes.dto.auth.LoginRequest
 import com.example.refeicoes.dto.auth.LoginResponse
 import com.example.refeicoes.dto.auth.RecoverPasswordRequest
 import com.example.refeicoes.dto.auth.RecoverPasswordResponse
+import com.example.refeicoes.dto.estudantes.EstudanteRequest
+import com.example.refeicoes.dto.estudantes.EstudanteResponse
 import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
 import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface ApiService {
     // Endpoint para loginukj
@@ -21,4 +25,7 @@ interface ApiService {
 
     @POST("/refeicoes")
     fun refeicoes( @Header("Authorization") token: String, @Body request: RefeicaoRequest): Call<RefeicaoResponse>
+
+    @GET("/estudantes")
+    fun estudantes( @Header("Authorization") token: String, @Query("matricula") matricula: String): Call<EstudanteResponse>
 }
