@@ -21,7 +21,7 @@ object RetrofitClient {
 
     val apiService: ApiService by lazy {
         Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl("http://192.168.100.97:3100")
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
