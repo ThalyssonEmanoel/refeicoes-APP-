@@ -3,8 +3,8 @@ import com.example.refeicoes.api.model.auth.Login.LoginRequest
 import com.example.refeicoes.api.model.auth.Login.LoginResponse
 import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordRequest
 import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordResponse
-import com.example.refeicoes.api.model.auth.RefreshToken.RefreshTokenRequest
 import com.example.refeicoes.api.model.auth.RefreshToken.RefreshTokenResponse
+import com.example.refeicoes.api.model.auth.RefreshTokenRequest
 import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordRequest
 import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordResponse
 import com.example.refeicoes.api.model.estudantes.EstudanteResponse
@@ -26,15 +26,16 @@ interface ApiService {
     @POST("/forgot-password")
     fun recoverPassword(@Body request: RecoverPasswordRequest): Call<RecoverPasswordResponse>
 
+    //Endpoint para mudar a senha
     @POST("/reset-password")
     fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
 
     @POST("/refresh-token")
-    fun refreshToken(@Body request: RefreshTokenRequest): Call<RefreshTokenResponse>
+    suspend fun refreshToken(@Body request: RefreshTokenRequest): RefreshTokenResponse
 
-    @POST("/refeicoes")
-    fun refeicoes( @Header("Authorization") token: String, @Body request: RefeicaoRequest): Call<RefeicaoResponse>
+    @POST("refeicoes")
+    fun refeicoes(@Body request: RefeicaoRequest): Call<RefeicaoResponse>
 
     @GET("/estudantes")
-    fun estudantes( @Header("Authorization") token: String, @Query("matricula") matricula: String): Call<EstudanteResponse>
+    fun estudantes( @Query("matricula") matricula: String): Call<EstudanteResponse>
 }

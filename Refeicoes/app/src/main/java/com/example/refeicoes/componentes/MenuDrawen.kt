@@ -69,7 +69,6 @@ fun MenuDrawer(
                             Icon(
                                 imageVector = Icons.Default.Menu,
                                 contentDescription = "Menu",
-
                             )
                         }
                     },

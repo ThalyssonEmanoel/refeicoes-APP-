@@ -1,13 +1,14 @@
 package com.example.refeicoes.api.network
 
 import com.example.refeicoes.api.DataStoreManager
+import com.example.refeicoes.api.model.auth.RefreshTokenRequest
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
 
 class AuthInterceptor(
     private val dataStoreManager: DataStoreManager,
-    private val apiService: ApiService
+    private val authlessApi: ApiService // não pode usar apiService com interceptor
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -37,18 +38,17 @@ class AuthInterceptor(
         }
 
         return response
-    }
+    };
 
     private suspend fun tryRefreshToken(): String? {
         val refreshToken = dataStoreManager.getRefreshToken() ?: return null
 
         return try {
-            val response = apiService.refreshToken(mapOf("refreshToken" to refreshToken))
+            val response = authlessApi.refreshToken(RefreshTokenRequest(refreshToken.toString()))
             if (!response.error) {
                 val newAccessToken = response.data?.accessToken
-                val newRefreshToken = response.data?.refreshToken
-                if (!newAccessToken.isNullOrBlank() && !newRefreshToken.isNullOrBlank()) {
-                    dataStoreManager.saveTokens(newAccessToken, newRefreshToken)
+                if (!newAccessToken.isNullOrBlank()) {
+                    dataStoreManager.saveTokens(newAccessToken, refreshToken)
                     newAccessToken
                 } else null
             } else null
@@ -56,4 +56,5 @@ class AuthInterceptor(
             null // refresh falhou, forçar logout
         }
     }
+
 }

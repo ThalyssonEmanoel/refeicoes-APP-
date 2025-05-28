@@ -23,7 +23,7 @@ class DataStoreManager(private val context: Context) {
         return prefs[stringPreferencesKey("access_token")]
     }
 
-    suspend fun getRefreshToken(): String? {
+    suspend fun getRefreshToken(): String? {  //AQUI ESTÁ O PROBLEMA DO TOKEN NÃO EXPIRAR
         val prefs = context.dataStore.data.first()
         return prefs[stringPreferencesKey("refresh_token")]
     }

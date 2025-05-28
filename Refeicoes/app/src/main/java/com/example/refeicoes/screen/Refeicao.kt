@@ -34,7 +34,7 @@ fun Refeicao(navController: NavController) {
         onItemSelected = { item ->
             when (item) {
                 "Refeição" -> {}
-                "Relatórios" -> navController.navigate("relatorios")
+                "Relatórios" -> navController.navigate("relatorioScreen")
                 "Logout" -> navController.navigate("loginScreen") {
                     popUpTo("refeicao") { inclusive = true }
                 }
@@ -47,8 +47,6 @@ fun Refeicao(navController: NavController) {
         var mensagem by remember { mutableStateOf("") }
         var ultimaMatriculaLida by remember { mutableStateOf("") }
         var aluno by remember { mutableStateOf<EstudanteSimplificadoSimples?>(null) }
-
-        val acessToken = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODJmM2VmYTZjOGEwMmYxMTlhZGIxNjYiLCJub21lIjoiQWRtaW4iLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImF0aXZvIjp0cnVlLCJncnVwbyI6IjY4MmYzZWZhNmM4YTAyZjExOWFkYjEzOSIsImlhdCI6MTc0Nzk3MTA4NSwiZXhwIjoxNzQ4MDI1MDg1fQ.6VkJBlo4sxspX33_4ycvfWSEulXqVJlbLNEtWohDs7E"
 
         Column(
             modifier = Modifier
@@ -66,7 +64,7 @@ fun Refeicao(navController: NavController) {
 
                     val request = RefeicaoRequest(matricula = qrCodeValue)
 
-                    RetrofitClient.apiService.refeicoes(acessToken, request)
+                    RetrofitClient.apiService.refeicoes(request)
                         .enqueue(object : BaseCallback<RefeicaoResponse>() {
                             override fun onSuccess(response: Response<RefeicaoResponse>) {
                                 val data = response.body()?.data
@@ -90,7 +88,7 @@ fun Refeicao(navController: NavController) {
                                 aluno = null
 
                                 val estudanteRequest = qrCodeValue
-                                RetrofitClient.apiService.estudantes(acessToken, estudanteRequest)
+                                RetrofitClient.apiService.estudantes(estudanteRequest)
                                     .enqueue(object : BaseCallback<EstudanteResponse>() {
                                         override fun onSuccess(response: Response<EstudanteResponse>) {
                                             val estudante = response.body()?.data?.data?.firstOrNull()
