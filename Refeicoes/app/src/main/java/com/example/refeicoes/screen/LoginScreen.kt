@@ -15,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.refeicoes.componentes.InputTexto
-import com.example.refeicoes.ui.theme.GREEN
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,36 +35,39 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import com.example.refeicoes.R
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
+import com.example.refeicoes.api.DataStoreManager
+import com.example.refeicoes.api.network.BaseCallback
+import com.example.refeicoes.api.config.RetrofitClient
 import com.example.refeicoes.api.model.auth.Login.LoginRequest
 import com.example.refeicoes.api.model.auth.Login.LoginResponse
+import kotlinx.coroutines.launch
 import retrofit2.Response
 
 
 /**
- * https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#Surface(kotlin.Boolean,kotlin.Function0,androidx.compose.ui.Modifier,kotlin.Boolean,androidx.compose.ui.graphics.Shape,androidx.compose.ui.graphics.Color,androidx.compose.ui.graphics.Color,androidx.compose.ui.unit.Dp,androidx.compose.ui.unit.Dp,androidx.compose.foundation.BorderStroke,androidx.compose.foundation.interaction.MutableInteractionSource,kotlin.Function0)
+ * Boa parte de todo esse código foi pego do Kelvin haha
+ * Chat tbm tem seu mérito pq meu deus do céu eu não entendi bulhufas da estrutura que foi utilizada para guardar e utilizar os tokens
  */
-
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
-fun LoginScreen( navController: NavController ){
+fun LoginScreen(navController: NavController) {
     val context = LocalContext.current
+
+    // Adiciona o scope de coroutine que será usado para chamadas suspensas como DataStore
+    val scope = rememberCoroutineScope() // ESSENCIAL PARA USAR scope.launch
 
     Scaffold(
         containerColor = WHITE,
         topBar = {
             TopAppBar(
                 title = {},
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = GREEN
-                ),
                 modifier = Modifier.height(25.dp)
             )
         },
@@ -77,13 +78,9 @@ fun LoginScreen( navController: NavController ){
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            var email by remember {
-                mutableStateOf("")
-            }
+            var email by remember { mutableStateOf("") }
+            var senha by remember { mutableStateOf("") }
 
-            var senha by remember {
-                mutableStateOf("")
-            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -97,6 +94,7 @@ fun LoginScreen( navController: NavController ){
                     fontWeight = FontWeight.Normal
                 )
             }
+
             Image(
                 painter = painterResource(id = R.mipmap.ic_launcher_foreground),
                 contentDescription = "Logo do app",
@@ -108,9 +106,7 @@ fun LoginScreen( navController: NavController ){
 
             InputTexto(
                 value = email,
-                onValueChange = {
-                    email = it
-                },
+                onValueChange = { email = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp, 0.dp, 24.dp, 0.dp),
@@ -119,11 +115,10 @@ fun LoginScreen( navController: NavController ){
                 keyboardType = KeyboardType.Text,
                 isPassword = false
             )
+
             InputTexto(
                 value = senha,
-                onValueChange = {
-                    senha = it
-                },
+                onValueChange = { senha = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp, 16.dp, 24.dp, 0.dp),
@@ -132,6 +127,7 @@ fun LoginScreen( navController: NavController ){
                 keyboardType = KeyboardType.Text,
                 isPassword = true
             )
+
             PressButtom(
                 onClick = {
                     val request = LoginRequest(email = email, senha = senha)
@@ -139,18 +135,32 @@ fun LoginScreen( navController: NavController ){
                         .enqueue(object : BaseCallback<LoginResponse>() {
                             override fun onSuccess(response: Response<LoginResponse>) {
                                 val loginData = response.body()?.data
-                                println("Login com sucesso! Usuário: ${loginData?.usuario?.nome}")
-                                navController.navigate("refeicao") {
-                                    popUpTo("loginScreen") { inclusive = true }
+                                val accessToken = loginData?.accessToken
+                                val refreshToken = loginData?.refreshToken
+
+                                //Se os tokens forem válidos, salva no DataStore usando coroutine
+                                if (accessToken != null && refreshToken != null) {
+                                    scope.launch {
+                                        val dataStoreManager = DataStoreManager(context) // 👈 cria instância passando o context
+                                        dataStoreManager.saveTokens(accessToken, refreshToken) // 👈 agora pode chamar corretamente
+                                        println("Tokens salvos com sucesso.")
+                                        navController.navigate("refeicao") {
+                                            popUpTo("loginScreen") { inclusive = true }
+                                        }
+                                    }
+                                } else {
+                                    //Mensagem de erro se tokens forem inválidos
+                                    Toast.makeText(
+                                        context,
+                                        "Erro: Tokens inválidos.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
                                 }
                             }
+
                             override fun onError(errorMessage: String) {
-                                Toast.makeText(
-                                    context,
-                                    errorMessage,
-                                    Toast.LENGTH_LONG
-                                ).show()
-                                Log.e("Login","Erro ao logar")
+                                Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+                                Log.e("Login", "Erro ao logar")
                             }
                         })
                 },
@@ -187,10 +197,10 @@ fun LoginScreen( navController: NavController ){
                     )
                 )
             }
-
         }
     }
 }
+
 //@Preview(showBackground = true, showSystemUi = true)
 //@Composable
 //fun LoginScreenPreview() {

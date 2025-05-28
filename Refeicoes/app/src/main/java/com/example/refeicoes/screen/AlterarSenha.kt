@@ -31,8 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
+import com.example.refeicoes.api.network.BaseCallback
+import com.example.refeicoes.api.config.RetrofitClient
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.plataformaFontBlack
 import com.example.refeicoes.componentes.Dialog

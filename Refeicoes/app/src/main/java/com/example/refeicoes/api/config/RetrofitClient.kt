@@ -1,6 +1,8 @@
-package com.example.refeicoes.api
+package com.example.refeicoes.api.config
 
 import com.example.refeicoes.BuildConfig
+import com.example.refeicoes.api.network.ApiService
+import com.example.refeicoes.api.network.AuthInterceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -12,8 +14,7 @@ object RetrofitClient {
     // Cliente HTTP com timeouts aumentados
     private val okHttpClient = OkHttpClient
         .Builder()
-//        .addInterceptor(AuthInterceptor(context))    // intercepta para adicionar token no header
-//        .authenticator(TokenAuthenticator(context))  // autentica e renova token se receber 401
+        .addInterceptor(AuthInterceptor(dataStoreManager, apiService))
         .connectTimeout(30, TimeUnit.SECONDS) // tempo para conectar
         .readTimeout(30, TimeUnit.SECONDS)    // tempo para ler resposta
         .writeTimeout(30, TimeUnit.SECONDS)   // tempo para enviar requisição, sim eu sei VAI DEMORAR MUITO
@@ -21,7 +22,7 @@ object RetrofitClient {
 
     val apiService: ApiService by lazy {
         Retrofit.Builder()
-            .baseUrl("http://192.168.100.97:3100")
+            .baseUrl(BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

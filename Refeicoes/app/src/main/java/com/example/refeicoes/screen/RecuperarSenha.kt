@@ -33,8 +33,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
+import com.example.refeicoes.api.network.BaseCallback
+import com.example.refeicoes.api.config.RetrofitClient
 import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordRequest
 import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordResponse
 import com.example.refeicoes.ui.theme.GREEN

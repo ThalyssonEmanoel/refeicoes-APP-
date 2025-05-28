@@ -1,6 +1,5 @@
 package com.example.refeicoes.screen
 
-import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -17,15 +16,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.refeicoes.R
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
+import com.example.refeicoes.api.network.BaseCallback
+import com.example.refeicoes.api.config.RetrofitClient
 import com.example.refeicoes.componentes.MenuDrawer
 import com.example.refeicoes.componentes.QRCodeScannerView
-import com.example.refeicoes.dto.estudantes.EstudanteResponse
-import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
-import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
-import com.example.refeicoes.dto.refeicoes.EstudanteSimplificadoSimples
-import com.example.refeicoes.dto.refeicoes.TurmaSimples
+import com.example.refeicoes.api.model.estudantes.EstudanteResponse
+import com.example.refeicoes.api.model.refeicoes.RefeicaoRequest
+import com.example.refeicoes.api.model.refeicoes.RefeicaoResponse
+import com.example.refeicoes.api.model.refeicoes.EstudanteSimplificadoSimples
+import com.example.refeicoes.api.model.refeicoes.TurmaSimples
 import retrofit2.Response
 
 @Composable

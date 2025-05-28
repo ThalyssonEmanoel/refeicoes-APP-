@@ -1,14 +1,15 @@
-package com.example.refeicoes.api
+package com.example.refeicoes.api.network
 import com.example.refeicoes.api.model.auth.Login.LoginRequest
 import com.example.refeicoes.api.model.auth.Login.LoginResponse
 import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordRequest
 import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordResponse
+import com.example.refeicoes.api.model.auth.RefreshToken.RefreshTokenRequest
+import com.example.refeicoes.api.model.auth.RefreshToken.RefreshTokenResponse
 import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordRequest
 import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordResponse
-import com.example.refeicoes.dto.estudantes.EstudanteRequest
-import com.example.refeicoes.dto.estudantes.EstudanteResponse
-import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
-import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
+import com.example.refeicoes.api.model.estudantes.EstudanteResponse
+import com.example.refeicoes.api.model.refeicoes.RefeicaoRequest
+import com.example.refeicoes.api.model.refeicoes.RefeicaoResponse
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -27,6 +28,9 @@ interface ApiService {
 
     @POST("/reset-password")
     fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
+
+    @POST("/refresh-token")
+    fun refreshToken(@Body request: RefreshTokenRequest): Call<RefreshTokenResponse>
 
     @POST("/refeicoes")
     fun refeicoes( @Header("Authorization") token: String, @Body request: RefeicaoRequest): Call<RefeicaoResponse>

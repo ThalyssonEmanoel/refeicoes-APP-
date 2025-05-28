@@ -80,4 +80,6 @@ dependencies {
     implementation("androidx.camera:camera-extensions:1.3.0")
 
     implementation("com.google.mlkit:barcode-scanning:17.0.3")
+    implementation("androidx.datastore:datastore-preferences:1.0.0")
+
 }
