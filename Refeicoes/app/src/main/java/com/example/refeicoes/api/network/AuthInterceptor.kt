@@ -8,53 +8,61 @@ import okhttp3.Response
 
 class AuthInterceptor(
     private val dataStoreManager: DataStoreManager,
-    private val authlessApi: ApiService // não pode usar apiService com interceptor
+    private val authlessApi: ApiService
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        var request = chain.request()
+        val originalRequest = chain.request()
         val accessToken = runBlocking { dataStoreManager.getAccessToken() }
 
-        if (!accessToken.isNullOrBlank()) {
-            request = request.newBuilder()
-                .addHeader("Authorization", "Bearer $accessToken")
-                .build()
-        }
+        val authenticatedRequest = originalRequest.newBuilder()
+            .addHeader("Authorization", "Bearer $accessToken")
+            .build()
 
-        val response = chain.proceed(request)
+        val response = chain.proceed(authenticatedRequest)
 
-        // Se o token expirou, tenta usar o refresh token
         if (response.code == 401) {
-            response.close() // Fecha a resposta original
-            val newAccessToken = runBlocking { tryRefreshToken() }
+            val errorBody = response.peekBody(Long.MAX_VALUE).string()
+            if (errorBody.contains("jwt expired")) {
+                val refreshToken = runBlocking { dataStoreManager.getRefreshToken() }
 
-            if (newAccessToken != null) {
-                val newRequest = request.newBuilder()
-                    .removeHeader("Authorization")
-                    .addHeader("Authorization", "Bearer $newAccessToken")
-                    .build()
-                return chain.proceed(newRequest)
+                if (!refreshToken.isNullOrEmpty()) {
+                    val newAccessToken = runBlocking {
+                        try {
+                            val refreshResponse = authlessApi.refreshToken(RefreshTokenRequest(refreshToken))
+                            val token = refreshResponse.data.accessToken
+
+                            if (!token.isNullOrEmpty()) {
+                                dataStoreManager.saveTokens(token, refreshToken)
+                                token
+                            } else {
+                                null
+                            }
+                        } catch (e: Exception) {
+                            dataStoreManager.clearTokens()
+                            null
+                        }
+                    }
+
+                    newAccessToken?.let {
+                        val newRequest = originalRequest.newBuilder()
+                            .removeHeader("Authorization")
+                            .addHeader("Authorization", "Bearer $it")
+                            .build()
+
+                        return chain.proceed(newRequest)
+                    }
+                }
+
+                runBlocking {
+                    dataStoreManager.clearTokens()
+                }
+
+                return response
             }
         }
 
         return response
-    };
-
-    private suspend fun tryRefreshToken(): String? {
-        val refreshToken = dataStoreManager.getRefreshToken() ?: return null
-
-        return try {
-            val response = authlessApi.refreshToken(RefreshTokenRequest(refreshToken.toString()))
-            if (!response.error) {
-                val newAccessToken = response.data?.accessToken
-                if (!newAccessToken.isNullOrBlank()) {
-                    dataStoreManager.saveTokens(newAccessToken, refreshToken)
-                    newAccessToken
-                } else null
-            } else null
-        } catch (e: Exception) {
-            null // refresh falhou, forçar logout
-        }
     }
 
 }

@@ -13,8 +13,7 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
     private const val BASE_URL = BuildConfig.API_BASE_URL
 
-    lateinit var dataStoreManager: DataStoreManager
-        private set
+    lateinit var dataStoreManager: DataStoreManager private set
 
     fun init(context: Context) {
         dataStoreManager = DataStoreManager(context)

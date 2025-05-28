@@ -31,9 +31,9 @@ interface ApiService {
     fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
 
     @POST("/refresh-token")
-    suspend fun refreshToken(@Body request: RefreshTokenRequest): RefreshTokenResponse
+    fun refreshToken(@Body request: RefreshTokenRequest): RefreshTokenResponse
 
-    @POST("refeicoes")
+    @POST("/refeicoes")
     fun refeicoes(@Body request: RefeicaoRequest): Call<RefeicaoResponse>
 
     @GET("/estudantes")
