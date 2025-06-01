@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,7 +36,7 @@ fun Refeicao(navController: NavController) {
         onItemSelected = { item ->
             when (item) {
                 "Refeição" -> {}
-                "Relatórios" -> navController.navigate("relatorios")
+                "Relatórios" -> navController.navigate("relarioScreen")
                 "Logout" -> navController.navigate("loginScreen") {
                     popUpTo("refeicao") { inclusive = true }
                 }
@@ -49,7 +50,7 @@ fun Refeicao(navController: NavController) {
         var ultimaMatriculaLida by remember { mutableStateOf("") }
         var aluno by remember { mutableStateOf<EstudanteSimplificadoSimples?>(null) }
 
-        val acessToken = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODJmM2VmYTZjOGEwMmYxMTlhZGIxNjYiLCJub21lIjoiQWRtaW4iLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImF0aXZvIjp0cnVlLCJncnVwbyI6IjY4MmYzZWZhNmM4YTAyZjExOWFkYjEzOSIsImlhdCI6MTc0Nzk3MTA4NSwiZXhwIjoxNzQ4MDI1MDg1fQ.6VkJBlo4sxspX33_4ycvfWSEulXqVJlbLNEtWohDs7E"
+        val acessToken = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODExNTYzOGNkY2VmODkzOTdiZjA1YWEiLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImlhdCI6MTc0ODgwMzE5MywiZXhwIjoxNzQ4ODI4MzkzfQ.43H-sMQ883wEBF1bStL6Ta5eh8LR_QojiNlxNU-Fmns"
 
         Column(
             modifier = Modifier
@@ -126,23 +127,29 @@ fun Refeicao(navController: NavController) {
             ) {
 
                 if (mensagem.isNotEmpty()) {
+                    val isSucesso = mensagem.contains("cadastrada", ignoreCase = true)
+
                     OutlinedButton(
                         onClick = {},
                         enabled = false,
-                        border = BorderStroke(1.dp, if (mensagem.contains("cadastrada")) Color(0xFF388E3C) else Color.Red),
+                        border = BorderStroke(1.dp, if (isSucesso) Color(0xFF388E3C) else Color.Red),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = Color.Transparent,
-                            contentColor = if (mensagem.contains("cadastrada")) Color(0xFF388E3C) else Color.Red,
-                            disabledContentColor = if (mensagem.contains("cadastrada")) Color(0xFF388E3C) else Color.Red
+                            contentColor = if (isSucesso) Color(0xFF388E3C) else Color.Red,
+                            disabledContentColor = if (isSucesso) Color(0xFF388E3C) else Color.Red
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                     ) {
-                        Icon(Icons.Default.Check, contentDescription = null)
+                        Icon(
+                            imageVector = if (isSucesso) Icons.Default.Check else Icons.Default.Close,
+                            contentDescription = null
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(mensagem)
                     }
+
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -163,7 +170,7 @@ fun Refeicao(navController: NavController) {
                                     .weight(1f)
                                     .align(Alignment.CenterVertically)
                             ) {
-                                Text("Nome do Aluno: ${aluno?.nome}", fontWeight = FontWeight.Bold)
+                                Text("Aluno: ${aluno?.nome}", fontWeight = FontWeight.Bold)
                                 Text("Matrícula: ${aluno?.matricula}")
                                 Text("Turma: ${aluno?.turma?.descricao}")
                             }
