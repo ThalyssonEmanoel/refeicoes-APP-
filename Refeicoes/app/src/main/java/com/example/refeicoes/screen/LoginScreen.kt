@@ -65,7 +65,7 @@ fun LoginScreen( navController: NavController ){
             TopAppBar(
                 title = {},
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = GREEN
+                    containerColor = WHITE
                 ),
                 modifier = Modifier.height(25.dp)
             )
