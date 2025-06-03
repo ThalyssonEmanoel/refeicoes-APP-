@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Refeicoes</string>
+    <string name="show_password">Mostrar senha</string>
+    <string name="hide_password">Ocultar senha</string>
 </resources>
