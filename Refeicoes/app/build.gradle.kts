@@ -60,10 +60,9 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     val nav_version = "2.5.3"
     implementation("androidx.navigation:navigation-compose:$nav_version")
+
     /**
      * Dependências do retrofit
-     * Essas bibliotecas permitirão que você faça chamadas de rede, converta JSON em objetos Kotlin e
-     * gerencie o ciclo de vida do ViewModel.
      */
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
@@ -72,14 +71,20 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4")
 
-
     implementation("androidx.camera:camera-core:1.3.0")
     implementation("androidx.camera:camera-camera2:1.3.0")
     implementation("androidx.camera:camera-lifecycle:1.3.0")
     implementation("androidx.camera:camera-view:1.3.0")
     implementation("androidx.camera:camera-extensions:1.3.0")
-
+    implementation("androidx.camera:camera-extensions:1.3.0")
     implementation("com.google.mlkit:barcode-scanning:17.0.3")
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
 
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
+    implementation("com.google.dagger:hilt-android:2.48")
+    implementation("androidx.datastore:datastore-preferences:1.1.0")
+
+    // Excluir a dependência duplicada de dagger-compiler
+    configurations.all {
+        exclude(group = "com.google.dagger", module = "dagger-compiler")
+    }
 }

@@ -1,5 +1,8 @@
-package com.example.refeicoes.api.model.auth.RefreshToken
+package com.example.refeicoes.api.model.auth
 
+data class RefreshTokenRequest(
+    val refreshToken: String
+)
 data class RefreshTokenResponse(
     val error: Boolean,
     val code: Int,

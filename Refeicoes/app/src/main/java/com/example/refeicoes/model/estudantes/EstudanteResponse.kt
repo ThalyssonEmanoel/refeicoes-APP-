@@ -1,4 +1,4 @@
-package com.example.refeicoes.api.model.estudantes
+package com.example.refeicoes.model.estudantes
 
 data class EstudanteResponse(
     val error: Boolean,

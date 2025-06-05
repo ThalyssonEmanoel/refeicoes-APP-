@@ -1,37 +1,48 @@
 package com.example.refeicoes.api
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.first
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-// Extensão do Context para acessar o DataStore
-private val Context.dataStore by preferencesDataStore(name = "auth_preferences")
+@Singleton
+class DataStoreManager @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
 
-class DataStoreManager(private val context: Context) {
+    companion object {
+        private val ACCESS_TOKEN_KEY = stringPreferencesKey("accessToken")
+        private val REFRESH_TOKEN_KEY = stringPreferencesKey("refreshToken")
+        private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "auth")
+    }
+
+    private val dataStore: DataStore<Preferences> = context.dataStore
+
+    val accessToken: Flow<String?> =
+        dataStore.data.map { preferences -> preferences[ACCESS_TOKEN_KEY] }
+
+    val refreshToken: Flow<String?> =
+        dataStore.data.map { preferences -> preferences[REFRESH_TOKEN_KEY] }
 
     suspend fun saveTokens(accessToken: String, refreshToken: String) {
-        context.dataStore.edit { prefs ->
-            prefs[stringPreferencesKey("access_token")] = accessToken
-            prefs[stringPreferencesKey("refresh_token")] = refreshToken
+        dataStore.edit { preferences ->
+            preferences[ACCESS_TOKEN_KEY] = accessToken
+            preferences[REFRESH_TOKEN_KEY] = refreshToken
         }
-    }
-
-    suspend fun getAccessToken(): String? {
-        val prefs = context.dataStore.data.first()
-        return prefs[stringPreferencesKey("access_token")]
-    }
-
-    suspend fun getRefreshToken(): String? {  //AQUI ESTÁ O PROBLEMA DO TOKEN NÃO EXPIRAR
-        val prefs = context.dataStore.data.first()
-        return prefs[stringPreferencesKey("refresh_token")]
     }
 
     suspend fun clearTokens() {
-        context.dataStore.edit { prefs ->
-            prefs.remove(stringPreferencesKey("access_token"))
-            prefs.remove(stringPreferencesKey("refresh_token"))
+        dataStore.edit { preferences ->
+            preferences.remove(ACCESS_TOKEN_KEY)
+            preferences.remove(REFRESH_TOKEN_KEY)
         }
     }
 }
+

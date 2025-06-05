@@ -1,6 +1,5 @@
 package com.example.refeicoes.screen
 import android.annotation.SuppressLint
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,19 +34,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.refeicoes.R
-import com.example.refeicoes.api.DataStoreManager
-import com.example.refeicoes.api.network.BaseCallback
-import com.example.refeicoes.api.config.RetrofitClient
-import com.example.refeicoes.api.model.auth.Login.LoginRequest
-import com.example.refeicoes.api.model.auth.Login.LoginResponse
-import kotlinx.coroutines.launch
-import retrofit2.Response
+import com.example.refeicoes.viewModel.LoginViewModel
+import com.example.refeicoes.viewModel.UiState
 
 
 /**
@@ -57,11 +54,12 @@ import retrofit2.Response
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(
+    navController: NavController,
+    loginViewModel: LoginViewModel = hiltViewModel()
+) {
     val context = LocalContext.current
-
-    // Adiciona o scope de coroutine que será usado para chamadas suspensas como DataStore
-    val scope = rememberCoroutineScope() // ESSENCIAL PARA USAR scope.launch
+    val loginState by loginViewModel.loginState.collectAsState()
 
     Scaffold(
         containerColor = WHITE,
@@ -130,39 +128,7 @@ fun LoginScreen(navController: NavController) {
 
             PressButtom(
                 onClick = {
-                    val request = LoginRequest(email = email, senha = senha)
-                    RetrofitClient.apiService.login(request)
-                        .enqueue(object : BaseCallback<LoginResponse>() {
-                            override fun onSuccess(response: Response<LoginResponse>) {
-                                val loginData = response.body()?.data
-                                val accessToken = loginData?.accessToken
-                                val refreshToken = loginData?.refreshToken
-
-                                //Se os tokens forem válidos, salva no DataStore usando coroutine
-                                if (accessToken != null && refreshToken != null) {
-                                    scope.launch {
-                                        val dataStoreManager = DataStoreManager(context) // 👈 cria instância passando o context
-                                        dataStoreManager.saveTokens(accessToken, refreshToken) // 👈 agora pode chamar corretamente
-                                        println("Tokens salvos com sucesso.")
-                                        navController.navigate("refeicao") {
-                                            popUpTo("loginScreen") { inclusive = true }
-                                        }
-                                    }
-                                } else {
-                                    //Mensagem de erro se tokens forem inválidos
-                                    Toast.makeText(
-                                        context,
-                                        "Erro: Tokens inválidos.",
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                            }
-
-                            override fun onError(errorMessage: String) {
-                                Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
-                                Log.e("Login", "Erro ao logar")
-                            }
-                        })
+                    loginViewModel.fazerLogin(email, senha)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -197,9 +163,28 @@ fun LoginScreen(navController: NavController) {
                     )
                 )
             }
+
+            when (val state = loginState) {
+                is UiState.Loading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+                is UiState.Success -> {
+                    LaunchedEffect(Unit) {
+                        navController.navigate("refeicao") {
+                            popUpTo("loginScreen") { inclusive = true }
+                        }
+                    }
+                }
+                is UiState.Error -> {
+                    LaunchedEffect(state.message) {
+                        Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         }
     }
 }
+
 
 //@Preview(showBackground = true, showSystemUi = true)
 //@Composable
