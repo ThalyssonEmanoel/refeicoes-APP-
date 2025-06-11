@@ -1,9 +1,10 @@
-package com.example.refeicoes.api.model.auth.Login
+package com.example.refeicoes.model.auth.Login
 
-/**
- * Classe principal que representa a resposta do login.
- * Ela contém o "message", o objeto "data" e uma lista de erros.
- */
+data class LoginRequest(
+    val email: String,
+    val senha: String
+)
+
 data class LoginResponse(
     val error: Boolean,
     val code: Int,
@@ -25,3 +26,8 @@ data class Usuario(
     val grupo: String
 )
 
+data class ResponseErrorLogin(
+    val error: Boolean,
+    val code: Int,
+    val message: String,
+)

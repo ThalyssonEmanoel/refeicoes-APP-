@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.example.refeicoes.ui.theme.GREEN
+import com.example.refeicoes.ui.theme.plataformaFontBlack
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,7 +60,7 @@ fun MenuDrawer(
                     title = {
                         Text(
                             text = currentScreen,
-
+                            color = plataformaFontBlack
                         )
                     },
                     navigationIcon = {
@@ -69,7 +70,7 @@ fun MenuDrawer(
                             Icon(
                                 imageVector = Icons.Default.Menu,
                                 contentDescription = "Menu",
-
+                                modifier = Modifier
                             )
                         }
                     },
