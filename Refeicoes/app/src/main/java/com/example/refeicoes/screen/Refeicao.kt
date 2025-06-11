@@ -1,16 +1,21 @@
 package com.example.refeicoes.screen
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,7 +42,7 @@ fun Refeicao(navController: NavController) {
         onItemSelected = { item ->
             when (item) {
                 "Refeição" -> {}
-                "Relatórios" -> navController.navigate("relatorioScreen")
+                "Relatórios" -> navController.navigate("relarioScreen")
                 "Logout" -> navController.navigate("loginScreen") {
                     popUpTo("refeicao") { inclusive = true }
                 }
@@ -126,23 +131,29 @@ fun Refeicao(navController: NavController) {
             ) {
 
                 if (mensagem.isNotEmpty()) {
+                    val isSucesso = mensagem.contains("cadastrada", ignoreCase = true)
+
                     OutlinedButton(
                         onClick = {},
                         enabled = false,
-                        border = BorderStroke(1.dp, if (mensagem.contains("cadastrada")) Color(0xFF388E3C) else Color.Red),
+                        border = BorderStroke(1.dp, if (isSucesso) Color(0xFF388E3C) else Color.Red),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = Color.Transparent,
-                            contentColor = if (mensagem.contains("cadastrada")) Color(0xFF388E3C) else Color.Red,
-                            disabledContentColor = if (mensagem.contains("cadastrada")) Color(0xFF388E3C) else Color.Red
+                            contentColor = if (isSucesso) Color(0xFF388E3C) else Color.Red,
+                            disabledContentColor = if (isSucesso) Color(0xFF388E3C) else Color.Red
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                     ) {
-                        Icon(Icons.Default.Check, contentDescription = null)
+                        Icon(
+                            imageVector = if (isSucesso) Icons.Default.Check else Icons.Default.Close,
+                            contentDescription = null
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(mensagem)
                     }
+
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -163,17 +174,38 @@ fun Refeicao(navController: NavController) {
                                     .weight(1f)
                                     .align(Alignment.CenterVertically)
                             ) {
-                                Text("Nome do Aluno: ${aluno?.nome}", fontWeight = FontWeight.Bold)
+                                Text("Aluno: ${aluno?.nome}", fontWeight = FontWeight.Bold)
                                 Text("Matrícula: ${aluno?.matricula}")
                                 Text("Turma: ${aluno?.turma?.descricao}")
                             }
-                            Image(
-                                painter = painterResource(R.drawable.ic_launcher_foreground),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .width(80.dp)
+                            val imagens = listOf(
+                                R.drawable.estudante1,
+                                R.drawable.estudante2,
+                                R.drawable.estudante3,
+                                R.drawable.estudante4,
+                                R.drawable.estudante5,
+                                R.drawable.estudante6,
+                                R.drawable.estudante7,
+                                R.drawable.estudante8,
+                                R.drawable.estudante9,
+                                R.drawable.estudante10,
+                                R.drawable.estudante11,
+                                R.drawable.estudante12
                             )
+                            val imagemSorteada = remember { imagens.random() }
+
+                            Image(
+                                painter = painterResource(id = imagemSorteada),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop, // <<< ESSENCIAL
+                                modifier = Modifier
+                                    .width(100.dp)
+                                    .aspectRatio(1f)
+                                    .clip(CircleShape)
+                            )
+
+
+
                         }
                     }
                 }
