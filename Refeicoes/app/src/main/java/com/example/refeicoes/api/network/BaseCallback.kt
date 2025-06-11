@@ -1,4 +1,4 @@
-package com.example.refeicoes.api
+package com.example.refeicoes.api.network
 
 import com.google.gson.Gson
 import retrofit2.Call

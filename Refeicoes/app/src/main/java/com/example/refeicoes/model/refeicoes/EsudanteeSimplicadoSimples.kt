@@ -1,4 +1,4 @@
-package com.example.refeicoes.dto.refeicoes
+package com.example.refeicoes.model.refeicoes
 
 data class EstudanteSimplificadoSimples(
     val matricula: String,

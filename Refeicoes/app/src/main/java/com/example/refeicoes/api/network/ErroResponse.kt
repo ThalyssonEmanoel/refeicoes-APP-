@@ -1,4 +1,4 @@
-package com.example.refeicoes.api
+package com.example.refeicoes.api.network
 
 data class ErrorResponse(
     val error: Boolean? = null,

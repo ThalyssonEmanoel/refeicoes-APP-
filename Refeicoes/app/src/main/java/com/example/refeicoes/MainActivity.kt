@@ -2,64 +2,55 @@ package com.example.refeicoes
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.refeicoes.screen.AlterarSenha
+//import com.example.refeicoes.screen.AlterarSenha
 import com.example.refeicoes.screen.ListaRelatorioScreen
 import com.example.refeicoes.screen.LoginScreen
-import com.example.refeicoes.screen.RecuperarSenha
+//import com.example.refeicoes.screen.RecuperarSenha
 import com.example.refeicoes.screen.Refeicao
 import com.example.refeicoes.screen.RelatorioScreen
 import com.example.refeicoes.ui.theme.RefeicoesTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import com.example.refeicoes.api.DataStoreManager
 
 class MainActivity : ComponentActivity() {
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-        )
+
+        enableEdgeToEdge()
+
         setContent {
-            /**
-             * @RefeicoesTheme Logo de início já é obrigatório definir o navController, depois utiliza o NavHost, nele irá ser passado a instância do navController e qual tela que será iniciada ao abrir o app
-             * composable serve para definir as rotase logo depois terá que chamar a classe que será essa rota, "loginScreen" é um id para a classe "loginScreen"
-             * */
             RefeicoesTheme {
                 val navController = rememberNavController()
+                val context = LocalContext.current
+                val dataStoreManager = DataStoreManager(context)
 
-                NavHost(navController = navController, startDestination = "loginScreen") {
-                    composable(
-                        route = "loginScreen"
-                    ) {
-                        LoginScreen(navController)
-                    };
-                    composable(
-                        route = "recuperarSenha"
-                    ) {
-                        RecuperarSenha(navController)
-                    };
-                    composable(
-                        route = "alterarSenha"
-                    ) {
-                        AlterarSenha(navController)
-                    }
-                    composable("refeicao") {
-                        Refeicao(navController)
-                    }
-                    composable(
-                        route = "relarioScreen"
-                    ) {
-                        RelatorioScreen(navController)
-                    }
-                    composable(
-                        route = "listaRelatorioScreen"
-                    ) {
-                        ListaRelatorioScreen(navController)
-                    }
+                val tokens by dataStoreManager.tokensFlow.collectAsState(initial = Pair(null, null))
+                val isLoggedIn = !tokens.first.isNullOrEmpty() && !tokens.second.isNullOrEmpty()
+
+
+                // Se o usuário for deslogado (ex: refresh token inválido), redireciona para login
+                val startDestination = if (isLoggedIn) "refeicao" else "loginScreen"
+
+
+
+                NavHost(navController = navController, startDestination = startDestination) {
+                    composable("loginScreen") { LoginScreen(navController) }
+//                    composable("recuperarSenha") { RecuperarSenha(navController) }
+//                    composable("alterarSenha") { AlterarSenha(navController) }
+                    composable("refeicao") { Refeicao(navController) }
+                    composable("relatorioScreen") { RelatorioScreen(navController) }
+                    composable("listaRelatorioScreen") { ListaRelatorioScreen(navController) }
                 }
             }
         }
     }
 }
+

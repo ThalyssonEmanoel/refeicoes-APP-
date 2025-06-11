@@ -12,16 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.refeicoes.ui.theme.plataformaFontBlack
 
 @Composable
 fun DrawerContent(onItemSelected: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(top = 50.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
     ) {
-        Text("Menu", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        Divider(modifier = Modifier.padding(vertical = 8.dp))
+        Text("Menu", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = plataformaFontBlack)
+        Divider(modifier = Modifier.padding(vertical = 20.dp))
 
         DrawerItem("Refeição", onItemSelected)
         DrawerItem("Relatórios", onItemSelected)
