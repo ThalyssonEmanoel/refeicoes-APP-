@@ -1,57 +1,62 @@
 package com.example.refeicoes.api.network
 
+import android.content.Context
+import android.util.Log
 import com.example.refeicoes.api.DataStoreManager
 import com.example.refeicoes.api.model.auth.RefreshTokenRequest
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
+import retrofit2.Retrofit
+import kotlinx.coroutines.runBlocking
+import retrofit2.converter.gson.GsonConverterFactory
 
-class TokenAuthenticator(
-    private val dataStoreManager: DataStoreManager,
-    private val apiService: ApiService
-) : Authenticator {
+
+class TokenAuthenticator(private val context: Context) : Authenticator {
     override fun authenticate(route: Route?, response: Response): Request? {
-        if (responseCount(response) >= 2) return null
+        val dataStoreManager = DataStoreManager(context)
+        var newAccessToken: String? = null
+        val refreshToken = runBlocking { dataStoreManager.getRefreshToken() }
 
-        val refreshToken = runBlocking { dataStoreManager.refreshToken.firstOrNull() }
-        if (refreshToken.isNullOrBlank()) return null
+        Log.d("LOGIN", "\n\uD83D\uDD25TokenAuthenticator\n")
+        Log.d("LOGIN", "❌\uD83D\uDD25codigo--- ${response.code}")
 
-        val newAccessToken = runBlocking {
-            try {
-                val refreshResponse = apiService.refreshToken(RefreshTokenRequest(refreshToken))
-                if (refreshResponse.error == false) {
-                    val newToken = refreshResponse.data.accessToken
-                    dataStoreManager.saveTokens(newToken, refreshToken)
-                    newToken
-                } else {
-                    dataStoreManager.clearTokens()
-                    null
+        if (refreshToken.isNullOrEmpty()) {
+            Log.d("LOGIN", "Refresh token vazio, precisa fazer logout")
+            return null
+        }
+
+        // Chama o endpoint de refresh token
+        val retrofit = Retrofit.Builder()
+            .baseUrl("https://sistema-de-refeicoes-api.app.fslab.dev") // coloca tua base url
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val api = retrofit.create(ApiService::class.java)
+
+        val refreshResponse = runBlocking { api.refreshToken(RefreshTokenRequest(refreshToken)) }
+
+        if (refreshResponse.isSuccessful) {
+            newAccessToken = refreshResponse.body()?.data?.accessToken
+            if (newAccessToken != null) {
+                // Salva o novo access token
+                Log.d("LOGIN", "\nRota refresh executada e cruou um novo accessToken")
+                runBlocking {
+                    dataStoreManager.salvarTokens(newAccessToken, refreshToken)
                 }
-            } catch (e: Exception) {
-                dataStoreManager.clearTokens()
-                null
+                // Refaz a request original com o novo token
+                return response.request.newBuilder()
+                    .header("Authorization", "Bearer $newAccessToken")
+                    .build()
             }
+        } else {
+            Log.d("LOGIN", "Falha ao atualizar token, precisa fazer logout")
         }
 
-        return newAccessToken?.let {
-            response.request.newBuilder()
-                .header("Authorization", "Bearer $it")
-                .build()
+        runBlocking {
+            dataStoreManager.limparTokens()
         }
-    }
-
-    private fun responseCount(response: Response): Int {
-        var count = 1
-        var prior = response.priorResponse
-        while (prior != null) {
-            count++
-            prior = prior.priorResponse
-        }
-        return count
+        return null // se não conseguir, null desloga o usuário
     }
 }
-
-

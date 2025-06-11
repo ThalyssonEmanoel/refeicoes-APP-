@@ -25,3 +25,9 @@ data class Usuario(
     val ativo: Boolean,
     val grupo: String
 )
+
+data class ResponseErrorLogin(
+    val error: Boolean,
+    val code: Int,
+    val message: String,
+)

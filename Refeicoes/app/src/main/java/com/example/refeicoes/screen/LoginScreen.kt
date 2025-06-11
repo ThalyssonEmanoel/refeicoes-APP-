@@ -1,5 +1,6 @@
 package com.example.refeicoes.screen
 import android.annotation.SuppressLint
+import android.app.Application
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,19 +37,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.refeicoes.R
+import com.example.refeicoes.viewModel.LoginUiState
 import com.example.refeicoes.viewModel.LoginViewModel
-import com.example.refeicoes.viewModel.UiState
 
 
 /**
- * Boa parte de todo esse código foi pego do Kelvin haha
+ * Boa parte de todo esse código foi pego do KelSvin haha
  * Chat tbm tem seu mérito pq meu deus do céu eu não entendi bulhufas da estrutura que foi utilizada para guardar e utilizar os tokens
  */
 @Composable
@@ -56,10 +58,25 @@ import com.example.refeicoes.viewModel.UiState
 @OptIn(ExperimentalMaterial3Api::class)
 fun LoginScreen(
     navController: NavController,
-    loginViewModel: LoginViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val loginState by loginViewModel.loginState.collectAsState()
+    val application = context.applicationContext as Application
+
+    // Cria a instância do LoginViewModel passando a Application pelo ViewModelProvider.Factory
+    // Isso é necessário porque o LoginViewModel é um AndroidViewModel, que precisa de Application no construtor.
+    val loginViewModel: LoginViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                if (modelClass.isAssignableFrom(LoginViewModel::class.java)) {
+                    @Suppress("UNCHECKED_CAST")
+                    return LoginViewModel(application) as T
+                }
+                throw IllegalArgumentException("Unknown ViewModel class")
+            }
+        }
+    )
+
+    val uiState = loginViewModel.loginUiState
 
     Scaffold(
         containerColor = WHITE,
@@ -128,7 +145,7 @@ fun LoginScreen(
 
             PressButtom(
                 onClick = {
-                    loginViewModel.fazerLogin(email, senha)
+                    loginViewModel.login(email, senha)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -164,23 +181,30 @@ fun LoginScreen(
                 )
             }
 
-            when (val state = loginState) {
-                is UiState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            when (val state = uiState) {
+                is LoginUiState.Loading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
                 }
-                is UiState.Success -> {
+                is LoginUiState.Success -> {
                     LaunchedEffect(Unit) {
                         navController.navigate("refeicao") {
                             popUpTo("loginScreen") { inclusive = true }
                         }
                     }
                 }
-                is UiState.Error -> {
+                is LoginUiState.Error -> {
                     LaunchedEffect(state.message) {
                         Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
                     }
                 }
+                else -> {
+                    // Caso padrão para quando o estado for 'Idle' ou algo que não esteja tratado explicitamente.
+                    // Você pode deixar vazio ou adicionar um fallback.
+                }
             }
+
         }
     }
 }

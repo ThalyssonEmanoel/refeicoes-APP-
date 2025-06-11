@@ -5,43 +5,52 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import androidx.datastore.preferences.preferencesDataStore
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 
-@Singleton
-class DataStoreManager @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
+// Criação do DataStore
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "auth")
 
-    companion object {
-        private val ACCESS_TOKEN_KEY = stringPreferencesKey("accessToken")
-        private val REFRESH_TOKEN_KEY = stringPreferencesKey("refreshToken")
-        private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "auth")
-    }
+class DataStoreManager(private val context: Context) {
 
-    private val dataStore: DataStore<Preferences> = context.dataStore
+    private val refreshTokenKey = stringPreferencesKey("refresh_token")
+    private val accessTokenKey = stringPreferencesKey("access_token")
 
-    val accessToken: Flow<String?> =
-        dataStore.data.map { preferences -> preferences[ACCESS_TOKEN_KEY] }
-
-    val refreshToken: Flow<String?> =
-        dataStore.data.map { preferences -> preferences[REFRESH_TOKEN_KEY] }
-
-    suspend fun saveTokens(accessToken: String, refreshToken: String) {
-        dataStore.edit { preferences ->
-            preferences[ACCESS_TOKEN_KEY] = accessToken
-            preferences[REFRESH_TOKEN_KEY] = refreshToken
+    // Função para salvar os tokens
+    suspend fun salvarTokens(accessToken: String, refreshToken: String) {
+        context.dataStore.edit { preferences ->
+            preferences[accessTokenKey] = accessToken
+            preferences[refreshTokenKey] = refreshToken
         }
     }
 
-    suspend fun clearTokens() {
-        dataStore.edit { preferences ->
-            preferences.remove(ACCESS_TOKEN_KEY)
-            preferences.remove(REFRESH_TOKEN_KEY)
+    suspend fun getRefreshToken(): String? {
+        return context.dataStore.data
+            .map { preferences ->
+                preferences[refreshTokenKey]
+            }.firstOrNull()
+    }
+
+    suspend fun getAccessToken(): String? {
+        return context.dataStore.data
+            .map { preferences -> preferences[accessTokenKey] }
+            .firstOrNull()
+    }
+
+    val tokensFlow: Flow<Pair<String?, String?>> = context.dataStore.data
+        .map { preferences ->
+            val accessToken = preferences[accessTokenKey]
+            val refreshToken = preferences[refreshTokenKey]
+            Pair(accessToken, refreshToken)
+        }
+
+
+    suspend fun limparTokens() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(accessTokenKey)
+            preferences.remove(refreshTokenKey)
         }
     }
 }

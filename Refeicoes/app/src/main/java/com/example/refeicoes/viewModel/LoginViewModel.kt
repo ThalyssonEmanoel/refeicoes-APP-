@@ -1,41 +1,54 @@
 package com.example.refeicoes.viewModel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.refeicoes.api.DataStoreManager
-import com.example.refeicoes.api.network.ApiService
+import com.example.refeicoes.api.RetrofitInstance
 import com.example.refeicoes.model.auth.Login.LoginRequest
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.example.refeicoes.model.auth.Login.ResponseErrorLogin
+import com.google.gson.Gson
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class LoginViewModel @Inject constructor(
-    private val apiService: ApiService,
-    private val dataStoreManager: DataStoreManager
-) : ViewModel() {
+class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _loginState = MutableStateFlow<UiState<Unit>>(UiState.Loading)
-    val loginState: StateFlow<UiState<Unit>> = _loginState.asStateFlow()
+    private val context = application.applicationContext
 
-    fun fazerLogin(email: String, senha: String) {
+    var loginUiState by mutableStateOf<LoginUiState>(LoginUiState.Idle)
+        private set
+
+    fun login(email: String, senha: String) {
+        loginUiState = LoginUiState.Loading
+
         viewModelScope.launch {
-            _loginState.value = UiState.Loading
             try {
-                val request = LoginRequest(email, senha)
-                val response = apiService.login(request)
-                if (response.isSuccessful && response.body()?.data != null) {
-                    val loginData = response.body()!!.data
-                    dataStoreManager.saveTokens(loginData.accessToken, loginData.refreshToken)
-                    _loginState.value = UiState.Success(Unit)
+                val response = RetrofitInstance.api(context).login(LoginRequest(email, senha))
+
+                if (response.isSuccessful) {
+                    val body = response.body()
+                    val data = body?.data
+                    if (data != null) {
+                        loginUiState = LoginUiState.Success(data)
+
+                        DataStoreManager(context).salvarTokens(
+                            accessToken = data.accessToken,
+                            refreshToken = data.refreshToken
+                        )
+                    } else {
+                        loginUiState = LoginUiState.Error("Resposta inválida do servidor")
+                    }
                 } else {
-                    _loginState.value = UiState.Error("Erro: ${response.code()}")
+                    val errorBody = response.errorBody()?.string()
+                    val errorResponse = if (errorBody != null) {
+                        Gson().fromJson(errorBody, ResponseErrorLogin::class.java)
+                    } else null
+                    loginUiState = LoginUiState.Error(errorResponse!!.message)
                 }
             } catch (e: Exception) {
-                _loginState.value = UiState.Error("Erro: ${e.localizedMessage}")
+                loginUiState = LoginUiState.Error(e.message ?: "Erro na requisição")
             }
         }
     }

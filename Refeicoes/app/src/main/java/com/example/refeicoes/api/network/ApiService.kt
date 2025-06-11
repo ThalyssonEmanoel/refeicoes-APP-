@@ -31,11 +31,11 @@ interface ApiService {
     suspend fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
 
     @POST("/refresh-token")
-    suspend fun refreshToken(@Body request: RefreshTokenRequest): RefreshTokenResponse
+    suspend fun refreshToken(@Body request: RefreshTokenRequest): Response<RefreshTokenResponse>
 
     @POST("/refeicoes")
-    suspend fun refeicoes(@Body request: RefeicaoRequest): Call<RefeicaoResponse>
+    fun refeicoes(@Body request: RefeicaoRequest): Call<RefeicaoResponse>
 
     @GET("/estudantes")
-    suspend fun estudantes( @Query("matricula") matricula: String): Call<EstudanteResponse>
+    fun estudantes( @Query("matricula") matricula: String): Call<EstudanteResponse>
 }

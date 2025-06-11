@@ -16,7 +16,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "API_BASE_URL","\"https://sistema-de-refeicoes-api.app.fslab.dev\"")
+        buildConfigField("String", "API_BASE_URL","\"http://10.0.2.2:3100\"")
     }
 
     buildTypes {
@@ -79,12 +79,6 @@ dependencies {
     implementation("androidx.camera:camera-extensions:1.3.0")
     implementation("com.google.mlkit:barcode-scanning:17.0.3")
 
-    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-    implementation("com.google.dagger:hilt-android:2.48")
     implementation("androidx.datastore:datastore-preferences:1.1.0")
 
-    // Excluir a dependência duplicada de dagger-compiler
-    configurations.all {
-        exclude(group = "com.google.dagger", module = "dagger-compiler")
-    }
 }
