@@ -1,0 +1,46 @@
+package com.example.refeicoes.screen
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.refeicoes.api.network.ApiService
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.*
+
+class RelatorioViewModel(private val apiService: ApiService) : ViewModel() {
+
+    private val _relatorios = MutableStateFlow<List<RelatorioDto>>(emptyList())
+    val relatorios: StateFlow<List<RelatorioDto>> = _relatorios
+
+    private val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> = _loading
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error
+
+    fun buscarRelatorios(dataInicio: LocalDate, dataFim: LocalDate) {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.getDefault())
+        _loading.value = true
+        viewModelScope.launch {
+            try {
+                val response = apiService.getRelatorios(
+                    dataInicio.format(formatter),
+                    dataFim.format(formatter)
+                )
+                if (response.isSuccessful) {
+                    _relatorios.value = response.body() ?: emptyList()
+                    _error.value = null
+                } else {
+                    _error.value = "Erro ao buscar relatórios"
+                }
+            } catch (e: Exception) {
+                _error.value = e.message
+            } finally {
+                _loading.value = false
+            }
+        }
+    }
+}

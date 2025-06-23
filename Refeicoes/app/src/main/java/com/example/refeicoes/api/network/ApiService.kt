@@ -38,4 +38,10 @@ interface ApiService {
 
     @GET("/estudantes")
     fun estudantes( @Query("matricula") matricula: String): Call<EstudanteResponse>
+
+    @GET("relatorios")
+    suspend fun getRelatorios(
+        @Query("inicio") inicio: String,
+        @Query("fim") fim: String
+    ): Response<List<RelatorioDto>>
 }
