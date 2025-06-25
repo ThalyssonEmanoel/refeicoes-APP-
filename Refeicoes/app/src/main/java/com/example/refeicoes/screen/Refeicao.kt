@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.refeicoes.R
+import com.example.refeicoes.api.DataStoreManager
 import com.example.refeicoes.api.RetrofitInstance
 import com.example.refeicoes.api.network.BaseCallback
 import com.example.refeicoes.componentes.MenuDrawer
@@ -36,15 +37,28 @@ import retrofit2.Response
 @Composable
 fun Refeicao(navController: NavController) {
     val context = LocalContext.current
+    var logoutRequested by remember { mutableStateOf(false) }
+
+    if (logoutRequested) {
+        LaunchedEffect(Unit) {
+            val dataStoreManager = DataStoreManager(context)
+            dataStoreManager.limparTokens()
+            navController.navigate("loginScreen") {
+                popUpTo("refeicao") { inclusive = true }
+            }
+        }
+    }
 
     MenuDrawer(
         currentScreen = "Refeição",
         onItemSelected = { item ->
             when (item) {
                 "Refeição" -> {}
-                "Relatórios" -> navController.navigate("relarioScreen")
-                "Logout" -> navController.navigate("loginScreen") {
+                "Relatórios" -> navController.navigate("relarioScreen") {
                     popUpTo("refeicao") { inclusive = true }
+                }
+                "Logout" -> {
+                    logoutRequested = true
                 }
             }
         }
