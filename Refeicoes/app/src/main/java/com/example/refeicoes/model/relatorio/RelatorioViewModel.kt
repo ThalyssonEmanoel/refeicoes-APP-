@@ -3,6 +3,7 @@ package com.example.refeicoes.screen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.refeicoes.api.network.ApiService
+import com.example.refeicoes.model.relatorio.RelatorioDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -31,13 +32,18 @@ class RelatorioViewModel(private val apiService: ApiService) : ViewModel() {
                     dataFim.format(formatter)
                 )
                 if (response.isSuccessful) {
-                    _relatorios.value = response.body() ?: emptyList()
-                    _error.value = null
+                    val relatorioResponse = response.body()
+                    if (relatorioResponse != null && !relatorioResponse.error) {
+                        _relatorios.value = relatorioResponse.data.data
+                        _error.value = null
+                    } else {
+                        _error.value = relatorioResponse?.message ?: "Erro ao buscar relatórios"
+                    }
                 } else {
-                    _error.value = "Erro ao buscar relatórios"
+                    _error.value = "Erro na requisição: ${response.code()}"
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                _error.value = e.message ?: "Erro desconhecido"
             } finally {
                 _loading.value = false
             }

@@ -10,30 +10,34 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.refeicoes.api.RetrofitInstance
 import com.example.refeicoes.componentes.CustomDatePickerDialog
 import com.example.refeicoes.componentes.InputTexto
 import com.example.refeicoes.componentes.PressButtom
+import com.example.refeicoes.model.relatorio.RelatorioDto
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.WHITE
 import com.example.refeicoes.ui.theme.plataformaFontBlack
+import com.google.gson.Gson
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.refeicoes.model.relatorio.RelatorioDto
-import com.google.gson.Gson
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RelatorioScreen(
-    navController: NavController,
-    viewModel: RelatorioViewModel = viewModel()
+    navController: NavController
 ) {
+    val context = LocalContext.current
+    val apiService = RetrofitInstance.api(context)
+    val viewModel = RelatorioViewModel(apiService)
+    
     Scaffold(
         containerColor = WHITE,
         topBar = {

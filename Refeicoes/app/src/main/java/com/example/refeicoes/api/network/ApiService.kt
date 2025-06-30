@@ -41,7 +41,7 @@ interface ApiService {
 
     @GET("relatorios")
     suspend fun getRelatorios(
-        @Query("inicio") inicio: String,
-        @Query("fim") fim: String
-    ): Response<List<RelatorioDto>>
+        @Query("dataInicio") dataInicio: String,
+        @Query("dataFim") dataFim: String
+    ): Response<RelatorioResponse>
 }
