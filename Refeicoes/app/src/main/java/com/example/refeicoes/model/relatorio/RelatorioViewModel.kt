@@ -1,5 +1,6 @@
-package com.example.refeicoes.screen
+package com.example.refeicoes.model.relatorio
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.refeicoes.api.network.ApiService
@@ -31,10 +32,11 @@ class RelatorioViewModel(private val apiService: ApiService) : ViewModel() {
                     dataInicio.format(formatter),
                     dataFim.format(formatter)
                 )
+                Log.d("TAG", "Está é a data de inicio: $response")
                 if (response.isSuccessful) {
                     val relatorioResponse = response.body()
                     if (relatorioResponse != null && !relatorioResponse.error) {
-                        _relatorios.value = relatorioResponse.data.data
+                        _relatorios.value = relatorioResponse.data
                         _error.value = null
                     } else {
                         _error.value = relatorioResponse?.message ?: "Erro ao buscar relatórios"

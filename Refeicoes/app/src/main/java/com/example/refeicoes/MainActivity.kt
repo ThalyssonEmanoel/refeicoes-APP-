@@ -18,6 +18,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import com.example.refeicoes.api.DataStoreManager
 import com.example.refeicoes.model.relatorio.RelatorioDto
+import com.example.refeicoes.model.relatorio.RelatorioViewModel
+
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
@@ -41,7 +43,13 @@ class MainActivity : ComponentActivity() {
                 NavHost(navController = navController, startDestination = startDestination) {
                     composable("loginScreen") { LoginScreen(navController) }
                     composable("refeicao") { Refeicao(navController) }
-                    composable("relatorioScreen") { RelatorioScreen(navController) }
+                    composable("relatorioScreen") {
+                        val context = LocalContext.current
+                        val apiService = remember { com.example.refeicoes.api.RetrofitInstance.api(context) }
+                        val viewModel: RelatorioViewModel = remember { RelatorioViewModel(apiService) }
+
+                        RelatorioScreen(navController = navController, viewModel = viewModel)
+                    }
                     composable(
                         "listaRelatorioScreen/{relatoriosJson}",
                         arguments = listOf(navArgument("relatoriosJson") { type = NavType.StringType })
