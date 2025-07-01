@@ -10,6 +10,7 @@ import com.example.refeicoes.model.auth.ResetarSenha.ResetPasswordResponse
 import com.example.refeicoes.model.estudantes.EstudanteResponse
 import com.example.refeicoes.model.refeicoes.RefeicaoRequest
 import com.example.refeicoes.model.refeicoes.RefeicaoResponse
+import com.example.refeicoes.model.relatorio.RelatorioResponse
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
@@ -38,4 +39,10 @@ interface ApiService {
 
     @GET("/estudantes")
     fun estudantes( @Query("matricula") matricula: String): Call<EstudanteResponse>
+
+    @GET("refeicoes")
+    suspend fun getRelatorios(
+        @Query("dataInicio") dataInicio: String,
+        @Query("dataTermino") dataFim: String
+    ): Response<RelatorioResponse>
 }

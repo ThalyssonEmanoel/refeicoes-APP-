@@ -1,6 +1,7 @@
 package com.example.refeicoes.screen
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -17,9 +19,11 @@ import androidx.navigation.NavController
 import com.example.refeicoes.componentes.CustomDatePickerDialog
 import com.example.refeicoes.componentes.InputTexto
 import com.example.refeicoes.componentes.PressButtom
+import com.example.refeicoes.model.relatorio.RelatorioViewModel
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.WHITE
 import com.example.refeicoes.ui.theme.plataformaFontBlack
+import com.google.gson.Gson
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
@@ -27,7 +31,54 @@ import java.util.*
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RelatorioScreen(navController: NavController) {
+fun RelatorioScreen(
+    navController: NavController,
+    viewModel: RelatorioViewModel
+) {
+    val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.getDefault())
+
+    var dataInicio by remember { mutableStateOf(LocalDate.now()) }
+    var dataTermino by remember { mutableStateOf(LocalDate.now()) }
+
+    var showDatePickerInicio by remember { mutableStateOf(false) }
+    var showDatePickerTermino by remember { mutableStateOf(false) }
+
+    val loading by viewModel.loading.collectAsState()
+    val error by viewModel.error.collectAsState()
+    val relatorios by viewModel.relatorios.collectAsState()
+
+    var navegarParaLista by remember { mutableStateOf(false) }
+
+    LaunchedEffect(relatorios) {
+        if (relatorios.isNotEmpty() && navegarParaLista) {
+            val relatoriosJson = Gson().toJson(relatorios)
+            navController.navigate("listaRelatorioScreen/$relatoriosJson")
+            navegarParaLista = false
+        }
+    }
+
+    if (showDatePickerInicio) {
+        CustomDatePickerDialog(
+            initialDate = dataInicio,
+            onDateSelected = {
+                dataInicio = it
+                showDatePickerInicio = false
+            },
+            onDismissRequest = { showDatePickerInicio = false }
+        )
+    }
+
+    if (showDatePickerTermino) {
+        CustomDatePickerDialog(
+            initialDate = dataTermino,
+            onDateSelected = {
+                dataTermino = it
+                showDatePickerTermino = false
+            },
+            onDismissRequest = { showDatePickerTermino = false }
+        )
+    }
+
     Scaffold(
         containerColor = WHITE,
         topBar = {
@@ -55,36 +106,6 @@ fun RelatorioScreen(navController: NavController) {
         },
     ) { paddingValues ->
 
-        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.getDefault())
-
-        var dataInicio by remember { mutableStateOf(LocalDate.now()) }
-        var dataTermino by remember { mutableStateOf(LocalDate.now()) }
-
-        var showDatePickerInicio by remember { mutableStateOf(false) }
-        var showDatePickerTermino by remember { mutableStateOf(false) }
-
-        if (showDatePickerInicio) {
-            CustomDatePickerDialog(
-                initialDate = dataInicio,
-                onDateSelected = {
-                    dataInicio = it
-                    showDatePickerInicio = false
-                },
-                onDismissRequest = { showDatePickerInicio = false }
-            )
-        }
-
-        if (showDatePickerTermino) {
-            CustomDatePickerDialog(
-                initialDate = dataTermino,
-                onDateSelected = {
-                    dataTermino = it
-                    showDatePickerTermino = false
-                },
-                onDismissRequest = { showDatePickerTermino = false }
-            )
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -93,7 +114,7 @@ fun RelatorioScreen(navController: NavController) {
         ) {
             InputTexto(
                 value = dataInicio.format(formatter),
-                onValueChange = {}, // não altera manualmente
+                onValueChange = {},
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 24.dp, end = 24.dp, top = 24.dp),
@@ -106,13 +127,12 @@ fun RelatorioScreen(navController: NavController) {
                         Icon(Icons.Default.DateRange, contentDescription = "Selecionar data")
                     }
                 },
-                // para não permitir digitar manualmente
                 readOnly = true
             )
 
             InputTexto(
                 value = dataTermino.format(formatter),
-                onValueChange = {}, // não altera manualmente
+                onValueChange = {},
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 24.dp, end = 24.dp, top = 16.dp),
@@ -129,13 +149,28 @@ fun RelatorioScreen(navController: NavController) {
             )
 
             PressButtom(
-                onClick = { navController.navigate("listaRelatorioScreen")},
+                onClick = {
+                    viewModel.buscarRelatorios(
+                        dataInicio,
+                        dataTermino
+                    )
+                    navegarParaLista = true
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)
                     .height(56.dp),
                 texto = "Gerar relatório"
+
             )
+            
+
+            if (loading) {
+                CircularProgressIndicator(modifier = Modifier.padding(24.dp))
+            }
+            error?.let {
+                Text("Erro: $it", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(24.dp))
+            }
         }
     }
 }
