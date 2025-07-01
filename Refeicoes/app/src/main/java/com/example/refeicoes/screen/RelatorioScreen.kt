@@ -1,6 +1,7 @@
 package com.example.refeicoes.screen
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,11 +16,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.refeicoes.api.RetrofitInstance
 import com.example.refeicoes.componentes.CustomDatePickerDialog
 import com.example.refeicoes.componentes.InputTexto
 import com.example.refeicoes.componentes.PressButtom
-import com.example.refeicoes.model.relatorio.RelatorioDto
+import com.example.refeicoes.model.relatorio.RelatorioViewModel
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.WHITE
 import com.example.refeicoes.ui.theme.plataformaFontBlack
@@ -32,12 +32,53 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RelatorioScreen(
-    navController: NavController
+    navController: NavController,
+    viewModel: RelatorioViewModel
 ) {
-    val context = LocalContext.current
-    val apiService = RetrofitInstance.api(context)
-    val viewModel = RelatorioViewModel(apiService)
-    
+    val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.getDefault())
+
+    var dataInicio by remember { mutableStateOf(LocalDate.now()) }
+    var dataTermino by remember { mutableStateOf(LocalDate.now()) }
+
+    var showDatePickerInicio by remember { mutableStateOf(false) }
+    var showDatePickerTermino by remember { mutableStateOf(false) }
+
+    val loading by viewModel.loading.collectAsState()
+    val error by viewModel.error.collectAsState()
+    val relatorios by viewModel.relatorios.collectAsState()
+
+    var navegarParaLista by remember { mutableStateOf(false) }
+
+    LaunchedEffect(relatorios) {
+        if (relatorios.isNotEmpty() && navegarParaLista) {
+            val relatoriosJson = Gson().toJson(relatorios)
+            navController.navigate("listaRelatorioScreen/$relatoriosJson")
+            navegarParaLista = false
+        }
+    }
+
+    if (showDatePickerInicio) {
+        CustomDatePickerDialog(
+            initialDate = dataInicio,
+            onDateSelected = {
+                dataInicio = it
+                showDatePickerInicio = false
+            },
+            onDismissRequest = { showDatePickerInicio = false }
+        )
+    }
+
+    if (showDatePickerTermino) {
+        CustomDatePickerDialog(
+            initialDate = dataTermino,
+            onDateSelected = {
+                dataTermino = it
+                showDatePickerTermino = false
+            },
+            onDismissRequest = { showDatePickerTermino = false }
+        )
+    }
+
     Scaffold(
         containerColor = WHITE,
         topBar = {
@@ -64,51 +105,6 @@ fun RelatorioScreen(
             )
         },
     ) { paddingValues ->
-
-        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.getDefault())
-
-        var dataInicio by remember { mutableStateOf(LocalDate.now()) }
-        var dataTermino by remember { mutableStateOf(LocalDate.now()) }
-
-        var showDatePickerInicio by remember { mutableStateOf(false) }
-        var showDatePickerTermino by remember { mutableStateOf(false) }
-
-        val loading by viewModel.loading.collectAsState()
-        val error by viewModel.error.collectAsState()
-        val relatorios by viewModel.relatorios.collectAsState()
-
-        var navegarParaLista by remember { mutableStateOf(false) }
-
-        // Quando relatorios for atualizado, navegue para a lista
-        LaunchedEffect(relatorios) {
-            if (relatorios.isNotEmpty() && navegarParaLista) {
-                val relatoriosJson = Gson().toJson(relatorios)
-                navController.navigate("listaRelatorioScreen/$relatoriosJson")
-                navegarParaLista = false
-            }
-        }
-
-        if (showDatePickerInicio) {
-            CustomDatePickerDialog(
-                initialDate = dataInicio,
-                onDateSelected = {
-                    dataInicio = it
-                    showDatePickerInicio = false
-                },
-                onDismissRequest = { showDatePickerInicio = false }
-            )
-        }
-
-        if (showDatePickerTermino) {
-            CustomDatePickerDialog(
-                initialDate = dataTermino,
-                onDateSelected = {
-                    dataTermino = it
-                    showDatePickerTermino = false
-                },
-                onDismissRequest = { showDatePickerTermino = false }
-            )
-        }
 
         Column(
             modifier = Modifier
@@ -165,6 +161,7 @@ fun RelatorioScreen(
                     .padding(top = 32.dp, start = 24.dp, end = 24.dp)
                     .height(56.dp),
                 texto = "Gerar relatório"
+
             )
 
             if (loading) {

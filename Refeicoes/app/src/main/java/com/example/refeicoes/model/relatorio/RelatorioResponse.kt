@@ -4,24 +4,21 @@ data class RelatorioResponse(
     val error: Boolean,
     val code: Int,
     val message: String,
-    val data: RelatorioData
-)
-
-data class RelatorioData(
-    val data: List<RelatorioDto>
+    val data: List<RelatorioDto>  // array direto aqui
 )
 
 data class RelatorioDto(
-    val id: String,
-    val dataRefeicao: String,
-    val tipoRefeicao: String,
+    val _id: String,  // note que no JSON é _id, não id
     val estudante: EstudanteRelatorio,
-    val consumido: Boolean,
-    val dataConsumo: String?
+    val data: String,  // timestamp ISO 8601
+    val tipoRefeicao: String,
+    val usuarioRegistrou: String
 )
 
 data class EstudanteRelatorio(
-    val matricula: String,
+    val id: String,
     val nome: String,
+    val matricula: String,
+    val curso: String,
     val turma: String
 )

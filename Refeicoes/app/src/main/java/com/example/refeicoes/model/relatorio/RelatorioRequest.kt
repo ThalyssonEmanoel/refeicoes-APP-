@@ -2,5 +2,5 @@ package com.example.refeicoes.model.relatorio
 
 data class RelatorioRequest(
     val dataInicio: String,
-    val dataFim: String
+    val dataTermino: String
 )
