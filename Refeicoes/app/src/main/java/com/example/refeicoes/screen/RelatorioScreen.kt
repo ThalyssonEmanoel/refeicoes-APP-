@@ -166,6 +166,7 @@ fun RelatorioScreen(
                     .height(56.dp),
                 texto = "Gerar relatório"
             )
+            
 
             if (loading) {
                 CircularProgressIndicator(modifier = Modifier.padding(24.dp))
