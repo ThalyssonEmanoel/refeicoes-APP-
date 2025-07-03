@@ -45,7 +45,9 @@ import android.util.Log
 @Composable
 fun ListaRelatorioScreen(
     navController: NavController,
-    relatorios: List<RelatorioDto>
+    relatorios: List<RelatorioDto>,
+    dataInicio: String,
+    dataTermino: String
 ) {
     val imagens = listOf(
         R.drawable.estudante1,
@@ -91,7 +93,7 @@ fun ListaRelatorioScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    gerarPdfRelatorio(context, relatorios)
+                    gerarPdfRelatorio(context, relatorios,dataInicio, dataTermino)
                 },
                 containerColor = GREEN
             ) {
@@ -178,7 +180,9 @@ fun formatarData(dataIso: String?): String {
 }
 fun gerarPdfRelatorio(
     context: Context,
-    relatorios: List<RelatorioDto>
+    relatorios: List<RelatorioDto>,
+    dataInicio: String,
+    dataTermino: String
 ) {
     val document = PdfDocument()
 
@@ -216,7 +220,7 @@ fun gerarPdfRelatorio(
     var page = novaPagina()
     var canvas = page.canvas
 
-    fun drawHeader() {
+    fun drawHeader(isFirstPage: Boolean) {
         val logoWidth = pageWidth - 2 * margin
         val logoHeight = logo.height * logoWidth / logo.width
         val scaledLogo = Bitmap.createScaledBitmap(logo, logoWidth.toInt(), logoHeight.toInt(), false)
@@ -224,19 +228,23 @@ fun gerarPdfRelatorio(
 
         y = margin + logoHeight + 25f
 
-        // Título centralizado
+        // Título
         canvas.drawText("Relatório de Refeições", pageWidth / 2f, y, titlePaint)
         y += 25f
 
-        // Quantidade de refeições
-        canvas.drawText("Quantidade de refeições: ${relatorios.size}", margin, y, normalPaint)
-        y += 20f
+        if (isFirstPage) {
+            canvas.drawText("Quantidade de refeições: ${relatorios.size}", margin, y, normalPaint)
+            y += 20f
+
+            canvas.drawText("Relatório referente ao período: $dataInicio a $dataTermino", margin, y, normalPaint)
+            y += 20f
+        }
 
         // Linha separadora
         canvas.drawLine(margin, y, pageWidth - margin, y, linePaint)
         y += 15f
 
-        // Cabeçalho da tabela
+        // Cabeçalhos
         val colAluno = margin
         val colTurma = colAluno + 150f
         val colTipo = colTurma + 140f
@@ -252,15 +260,15 @@ fun gerarPdfRelatorio(
         y += 15f
     }
 
-    drawHeader()
+    // Primeira página com cabeçalho completo
+    drawHeader(isFirstPage = true)
 
     relatorios.forEach { relatorio ->
         if (y > pageHeight - 60f) {
             document.finishPage(page)
             page = novaPagina()
             canvas = page.canvas
-            y = 0f
-            drawHeader()
+            drawHeader(isFirstPage = false)
         }
 
         val nome = relatorio.estudante.nome ?: "Sem nome"
