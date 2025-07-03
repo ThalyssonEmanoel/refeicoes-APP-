@@ -40,6 +40,8 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import android.util.Log
+import androidx.compose.material.icons.filled.Share
+
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +100,7 @@ fun ListaRelatorioScreen(
                 containerColor = GREEN
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Add,
+                    imageVector = Icons.Filled.Share,
                     contentDescription = "Gerar PDF"
                 )
             }
