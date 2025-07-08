@@ -25,11 +25,11 @@ interface ApiService {
 
     // Endpoint para recuperação de senha
     @POST("/forgot-password")
-    suspend fun recoverPassword(@Body request: RecoverPasswordRequest): Call<RecoverPasswordResponse>
+    fun recoverPassword(@Body request: RecoverPasswordRequest): Call<RecoverPasswordResponse>
 
     //Endpoint para mudar a senha
     @POST("/reset-password")
-    suspend fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
+    fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
 
     @POST("/refresh-token")
     suspend fun refreshToken(@Body request: RefreshTokenRequest): Response<RefreshTokenResponse>
