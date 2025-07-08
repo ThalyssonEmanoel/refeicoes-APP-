@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.refeicoes.api.DataStoreManager
 import com.example.refeicoes.model.relatorio.RelatorioDto
 import com.example.refeicoes.model.relatorio.RelatorioViewModel
+import com.example.refeicoes.screen.AlterarSenha
+import com.example.refeicoes.screen.RecuperarSenha
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -42,6 +44,8 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(navController = navController, startDestination = startDestination) {
                     composable("loginScreen") { LoginScreen(navController) }
+                    composable("recuperarSenha") { RecuperarSenha(navController) }
+                    composable("alterarSenha") { AlterarSenha(navController) }
                     composable("refeicao") { Refeicao(navController) }
                     composable("relatorioScreen") {
                         val context = LocalContext.current
