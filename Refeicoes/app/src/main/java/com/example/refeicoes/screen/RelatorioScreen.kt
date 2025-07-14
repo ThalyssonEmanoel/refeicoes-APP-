@@ -11,14 +11,17 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.refeicoes.api.DataStoreManager
 import com.example.refeicoes.componentes.CustomDatePickerDialog
 import com.example.refeicoes.componentes.InputTexto
+import com.example.refeicoes.componentes.MenuDrawer
 import com.example.refeicoes.componentes.PressButtom
 import com.example.refeicoes.model.relatorio.RelatorioViewModel
 import com.example.refeicoes.ui.theme.GREEN
@@ -49,6 +52,19 @@ fun RelatorioScreen(
     val relatorios by viewModel.relatorios.collectAsState()
 
     var navegarParaLista by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    var logoutRequested by remember { mutableStateOf(false) }
+
+    if (logoutRequested) {
+        LaunchedEffect(Unit) {
+            val dataStoreManager = DataStoreManager(context)
+            dataStoreManager.limparTokens()
+            navController.navigate("loginScreen") {
+                popUpTo("refeicao") { inclusive = true }
+            }
+        }
+    }
 
     LaunchedEffect(relatorios) {
         if (relatorios.isNotEmpty() && navegarParaLista) {
@@ -83,31 +99,19 @@ fun RelatorioScreen(
         )
     }
 
-    Scaffold(
-        containerColor = WHITE,
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = GREEN,
-                    titleContentColor = plataformaFontBlack,
-                ),
-                title = {
-                    Text(
-                        "Relatórios",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Voltar"
-                        )
-                    }
-                },
-            )
-        },
+    MenuDrawer(
+        currentScreen = "Relatórios",
+        onItemSelected = { item ->
+            when (item) {
+                "Refeição" -> navController.navigate("refeicao") {
+                    popUpTo("relatorioScreen") { inclusive = true }
+                }
+                "Relatórios" -> {}
+                "Logout" -> {
+                    logoutRequested = true
+                }
+            }
+        }
     ) { paddingValues ->
 
         Column(
@@ -170,10 +174,27 @@ fun RelatorioScreen(
             
 
             if (loading) {
-                CircularProgressIndicator(modifier = Modifier.padding(24.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
             }
             error?.let {
-                Text("Erro: $it", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(24.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Erro: $it", 
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }
