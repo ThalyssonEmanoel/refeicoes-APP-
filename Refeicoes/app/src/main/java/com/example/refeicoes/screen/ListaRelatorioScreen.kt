@@ -83,7 +83,11 @@ fun ListaRelatorioScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { 
+                        navController.navigate("relatorioScreen") {
+                            popUpTo("listaRelatorioScreen") { inclusive = true }
+                        }
+                    }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar"
