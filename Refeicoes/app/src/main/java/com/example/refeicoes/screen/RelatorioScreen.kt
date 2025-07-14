@@ -1,6 +1,7 @@
 package com.example.refeicoes.screen
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -51,8 +52,11 @@ fun RelatorioScreen(
 
     LaunchedEffect(relatorios) {
         if (relatorios.isNotEmpty() && navegarParaLista) {
-            val relatoriosJson = Gson().toJson(relatorios)
-            navController.navigate("listaRelatorioScreen/$relatoriosJson")
+            val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
+            val inicioStr = dataInicio.format(formatter)
+            val terminoStr = dataTermino.format(formatter)
+            val relatoriosJson = Uri.encode(Gson().toJson(relatorios))
+            navController.navigate("listaRelatorioScreen/$relatoriosJson/$inicioStr/$terminoStr")
             navegarParaLista = false
         }
     }
