@@ -1,6 +1,6 @@
 package com.example.refeicoes.screen
 import android.annotation.SuppressLint
-import android.util.Log
+import android.app.Application
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.refeicoes.componentes.InputTexto
-import com.example.refeicoes.ui.theme.GREEN
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,36 +35,54 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.refeicoes.R
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
-import com.example.refeicoes.api.model.auth.Login.LoginRequest
-import com.example.refeicoes.api.model.auth.Login.LoginResponse
-import retrofit2.Response
+import com.example.refeicoes.viewModel.LoginUiState
+import com.example.refeicoes.viewModel.LoginViewModel
 
 
 /**
- * https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#Surface(kotlin.Boolean,kotlin.Function0,androidx.compose.ui.Modifier,kotlin.Boolean,androidx.compose.ui.graphics.Shape,androidx.compose.ui.graphics.Color,androidx.compose.ui.graphics.Color,androidx.compose.ui.unit.Dp,androidx.compose.ui.unit.Dp,androidx.compose.foundation.BorderStroke,androidx.compose.foundation.interaction.MutableInteractionSource,kotlin.Function0)
+ * Boa parte de todo esse código foi pego do KelSvin haha
+ * Chat tbm tem seu mérito pq meu deus do céu eu não entendi bulhufas da estrutura que foi utilizada para guardar e utilizar os tokens
  */
-
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
-fun LoginScreen( navController: NavController ){
+fun LoginScreen(
+    navController: NavController,
+) {
     val context = LocalContext.current
+    val application = context.applicationContext as Application
+
+    // Cria a instância do LoginViewModel passando a Application pelo ViewModelProvider.Factory
+    // Isso é necessário porque o LoginViewModel é um AndroidViewModel, que precisa de Application no construtor.
+    val loginViewModel: LoginViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                if (modelClass.isAssignableFrom(LoginViewModel::class.java)) {
+                    @Suppress("UNCHECKED_CAST")
+                    return LoginViewModel(application) as T
+                }
+                throw IllegalArgumentException("Unknown ViewModel class")
+            }
+        }
+    )
+
+    val uiState = loginViewModel.loginUiState
 
     Scaffold(
         containerColor = WHITE,
         topBar = {
             TopAppBar(
                 title = {},
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = WHITE
-                ),
                 modifier = Modifier.height(25.dp)
             )
         },
@@ -77,13 +93,9 @@ fun LoginScreen( navController: NavController ){
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            var email by remember {
-                mutableStateOf("")
-            }
+            var email by remember { mutableStateOf("") }
+            var senha by remember { mutableStateOf("") }
 
-            var senha by remember {
-                mutableStateOf("")
-            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -97,6 +109,7 @@ fun LoginScreen( navController: NavController ){
                     fontWeight = FontWeight.Normal
                 )
             }
+
             Image(
                 painter = painterResource(id = R.mipmap.ic_launcher_foreground),
                 contentDescription = "Logo do app",
@@ -108,9 +121,7 @@ fun LoginScreen( navController: NavController ){
 
             InputTexto(
                 value = email,
-                onValueChange = {
-                    email = it
-                },
+                onValueChange = { email = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp, 0.dp, 24.dp, 0.dp),
@@ -119,11 +130,10 @@ fun LoginScreen( navController: NavController ){
                 keyboardType = KeyboardType.Text,
                 isPassword = false
             )
+
             InputTexto(
                 value = senha,
-                onValueChange = {
-                    senha = it
-                },
+                onValueChange = { senha = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp, 16.dp, 24.dp, 0.dp),
@@ -132,27 +142,10 @@ fun LoginScreen( navController: NavController ){
                 keyboardType = KeyboardType.Text,
                 isPassword = true
             )
+
             PressButtom(
                 onClick = {
-                    val request = LoginRequest(email = email, senha = senha)
-                    RetrofitClient.apiService.login(request)
-                        .enqueue(object : BaseCallback<LoginResponse>() {
-                            override fun onSuccess(response: Response<LoginResponse>) {
-                                val loginData = response.body()?.data
-                                println("Login com sucesso! Usuário: ${loginData?.usuario?.nome}")
-                                navController.navigate("refeicao") {
-                                    popUpTo("loginScreen") { inclusive = true }
-                                }
-                            }
-                            override fun onError(errorMessage: String) {
-                                Toast.makeText(
-                                    context,
-                                    errorMessage,
-                                    Toast.LENGTH_LONG
-                                ).show()
-                                Log.e("Login","Erro ao logar")
-                            }
-                        })
+                    loginViewModel.login(email, senha)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -188,9 +181,35 @@ fun LoginScreen( navController: NavController ){
                 )
             }
 
+            when (val state = uiState) {
+                is LoginUiState.Loading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                }
+                is LoginUiState.Success -> {
+                    LaunchedEffect(Unit) {
+                        navController.navigate("refeicao") {
+                            popUpTo("loginScreen") { inclusive = true }
+                        }
+                    }
+                }
+                is LoginUiState.Error -> {
+                    LaunchedEffect(state.message) {
+                        Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+                else -> {
+                    // Caso padrão para quando o estado for 'Idle' ou algo que não esteja tratado explicitamente.
+                    // Você pode deixar vazio ou adicionar um fallback.
+                }
+            }
+
         }
     }
 }
+
+
 //@Preview(showBackground = true, showSystemUi = true)
 //@Composable
 //fun LoginScreenPreview() {

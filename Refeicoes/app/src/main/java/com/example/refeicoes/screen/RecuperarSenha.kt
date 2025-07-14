@@ -33,10 +33,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
-import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordRequest
-import com.example.refeicoes.api.model.auth.RecuperarSenha.RecoverPasswordResponse
+import com.example.refeicoes.api.RetrofitInstance
+import com.example.refeicoes.api.network.BaseCallback
+import com.example.refeicoes.model.auth.RecuperarSenha.RecoverPasswordRequest
+import com.example.refeicoes.model.auth.RecuperarSenha.RecoverPasswordResponse
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.plataformaFontBlack
 import retrofit2.Response
@@ -110,19 +110,21 @@ fun RecuperarSenha(navController: NavController) {
                 keyboardType = KeyboardType.Text,
                 isPassword = false
             )
-
             PressButtom(
                 onClick = {
+                    println("Tentando enviar recuperação de senha...")
                     val request = RecoverPasswordRequest(email = email)
-                    RetrofitClient.apiService.recoverPassword(request)
+                    RetrofitInstance.api(context).recoverPassword(request)
                         .enqueue(object : BaseCallback<RecoverPasswordResponse>() {
                             override fun onSuccess(response: Response<RecoverPasswordResponse>) {
-                                println("Indo para a tela de recuperar senha!")
+                                println("Sucesso recuperar senha: ${response.body()?.message}")
                                 navController.navigate("alterarSenha") {
                                     popUpTo("recuperarSenha") { inclusive = true }
                                 }
                             }
+
                             override fun onError(errorMessage: String) {
+                                println("Erro recuperar senha: $errorMessage")
                                 Toast.makeText(
                                     context,
                                     errorMessage,
