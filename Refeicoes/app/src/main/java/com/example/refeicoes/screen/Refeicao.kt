@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -11,34 +12,53 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.refeicoes.R
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
+import com.example.refeicoes.api.DataStoreManager
+import com.example.refeicoes.api.RetrofitInstance
+import com.example.refeicoes.api.network.BaseCallback
 import com.example.refeicoes.componentes.MenuDrawer
 import com.example.refeicoes.componentes.QRCodeScannerView
-import com.example.refeicoes.dto.estudantes.EstudanteResponse
-import com.example.refeicoes.dto.refeicoes.RefeicaoRequest
-import com.example.refeicoes.dto.refeicoes.RefeicaoResponse
-import com.example.refeicoes.dto.refeicoes.EstudanteSimplificadoSimples
-import com.example.refeicoes.dto.refeicoes.TurmaSimples
+import com.example.refeicoes.model.estudantes.EstudanteResponse
+import com.example.refeicoes.model.refeicoes.EstudanteSimplificadoSimples
+import com.example.refeicoes.model.refeicoes.RefeicaoRequest
+import com.example.refeicoes.model.refeicoes.RefeicaoResponse
+import com.example.refeicoes.model.refeicoes.TurmaSimples
 import retrofit2.Response
 
 @Composable
 fun Refeicao(navController: NavController) {
+    val context = LocalContext.current
+    var logoutRequested by remember { mutableStateOf(false) }
+
+    if (logoutRequested) {
+        LaunchedEffect(Unit) {
+            val dataStoreManager = DataStoreManager(context)
+            dataStoreManager.limparTokens()
+            navController.navigate("loginScreen") {
+                popUpTo("refeicao") { inclusive = true }
+            }
+        }
+    }
+
     MenuDrawer(
         currentScreen = "Refeição",
         onItemSelected = { item ->
             when (item) {
                 "Refeição" -> {}
-                "Relatórios" -> navController.navigate("relarioScreen")
-                "Logout" -> navController.navigate("loginScreen") {
+                "Relatórios" -> navController.navigate("relatorioScreen") {
                     popUpTo("refeicao") { inclusive = true }
+                }
+                "Logout" -> {
+                    logoutRequested = true
                 }
             }
         }
@@ -49,8 +69,6 @@ fun Refeicao(navController: NavController) {
         var mensagem by remember { mutableStateOf("") }
         var ultimaMatriculaLida by remember { mutableStateOf("") }
         var aluno by remember { mutableStateOf<EstudanteSimplificadoSimples?>(null) }
-
-        val acessToken = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODExNTYzOGNkY2VmODkzOTdiZjA1YWEiLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsImlhdCI6MTc0ODgwMzE5MywiZXhwIjoxNzQ4ODI4MzkzfQ.43H-sMQ883wEBF1bStL6Ta5eh8LR_QojiNlxNU-Fmns"
 
         Column(
             modifier = Modifier
@@ -68,7 +86,7 @@ fun Refeicao(navController: NavController) {
 
                     val request = RefeicaoRequest(matricula = qrCodeValue)
 
-                    RetrofitClient.apiService.refeicoes(acessToken, request)
+                    RetrofitInstance.api(context).refeicoes( request = request )
                         .enqueue(object : BaseCallback<RefeicaoResponse>() {
                             override fun onSuccess(response: Response<RefeicaoResponse>) {
                                 val data = response.body()?.data
@@ -92,7 +110,7 @@ fun Refeicao(navController: NavController) {
                                 aluno = null
 
                                 val estudanteRequest = qrCodeValue
-                                RetrofitClient.apiService.estudantes(acessToken, estudanteRequest)
+                                RetrofitInstance.api(context).estudantes(estudanteRequest)
                                     .enqueue(object : BaseCallback<EstudanteResponse>() {
                                         override fun onSuccess(response: Response<EstudanteResponse>) {
                                             val estudante = response.body()?.data?.data?.firstOrNull()
@@ -174,13 +192,34 @@ fun Refeicao(navController: NavController) {
                                 Text("Matrícula: ${aluno?.matricula}")
                                 Text("Turma: ${aluno?.turma?.descricao}")
                             }
-                            Image(
-                                painter = painterResource(R.drawable.ic_launcher_foreground),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .width(80.dp)
+                            val imagens = listOf(
+                                R.drawable.estudante1,
+                                R.drawable.estudante2,
+                                R.drawable.estudante3,
+                                R.drawable.estudante4,
+                                R.drawable.estudante5,
+                                R.drawable.estudante6,
+                                R.drawable.estudante7,
+                                R.drawable.estudante8,
+                                R.drawable.estudante9,
+                                R.drawable.estudante10,
+                                R.drawable.estudante11,
+                                R.drawable.estudante12
                             )
+                            val imagemSorteada = remember { imagens.random() }
+
+                            Image(
+                                painter = painterResource(id = imagemSorteada),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop, // <<< ESSENCIAL
+                                modifier = Modifier
+                                    .width(100.dp)
+                                    .aspectRatio(1f)
+                                    .clip(CircleShape)
+                            )
+
+
+
                         }
                     }
                 }
