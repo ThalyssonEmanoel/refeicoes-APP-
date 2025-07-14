@@ -54,7 +54,7 @@ fun Refeicao(navController: NavController) {
         onItemSelected = { item ->
             when (item) {
                 "Refeição" -> {}
-                "Relatórios" -> navController.navigate("relarioScreen") {
+                "Relatórios" -> navController.navigate("relatorioScreen") {
                     popUpTo("refeicao") { inclusive = true }
                 }
                 "Logout" -> {

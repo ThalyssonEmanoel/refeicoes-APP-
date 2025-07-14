@@ -10,6 +10,7 @@ import com.example.refeicoes.model.auth.ResetarSenha.ResetPasswordResponse
 import com.example.refeicoes.model.estudantes.EstudanteResponse
 import com.example.refeicoes.model.refeicoes.RefeicaoRequest
 import com.example.refeicoes.model.refeicoes.RefeicaoResponse
+import com.example.refeicoes.model.relatorio.RelatorioResponse
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
@@ -24,11 +25,11 @@ interface ApiService {
 
     // Endpoint para recuperação de senha
     @POST("/forgot-password")
-    suspend fun recoverPassword(@Body request: RecoverPasswordRequest): Call<RecoverPasswordResponse>
+    fun recoverPassword(@Body request: RecoverPasswordRequest): Call<RecoverPasswordResponse>
 
     //Endpoint para mudar a senha
     @POST("/reset-password")
-    suspend fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
+    fun resetPassword(@Body request: ResetPasswordRequest): Call<ResetPasswordResponse>
 
     @POST("/refresh-token")
     suspend fun refreshToken(@Body request: RefreshTokenRequest): Response<RefreshTokenResponse>
@@ -38,4 +39,10 @@ interface ApiService {
 
     @GET("/estudantes")
     fun estudantes( @Query("matricula") matricula: String): Call<EstudanteResponse>
+
+    @GET("refeicoes")
+    suspend fun getRelatorios(
+        @Query("dataInicio") dataInicio: String,
+        @Query("dataTermino") dataFim: String
+    ): Response<RelatorioResponse>
 }
