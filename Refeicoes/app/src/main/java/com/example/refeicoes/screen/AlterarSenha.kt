@@ -36,8 +36,6 @@ import com.example.refeicoes.api.network.BaseCallback
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.plataformaFontBlack
 import com.example.refeicoes.componentes.Dialog
-import com.example.refeicoes.model.auth.RecuperarSenha.RecoverPasswordRequest
-import com.example.refeicoes.model.auth.RecuperarSenha.RecoverPasswordResponse
 import com.example.refeicoes.model.auth.ResetarSenha.ResetPasswordRequest
 import com.example.refeicoes.model.auth.ResetarSenha.ResetPasswordResponse
 import retrofit2.Response

@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
@@ -27,7 +26,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.compose.material.icons.filled.Add
 import androidx.navigation.NavController
 import com.example.refeicoes.model.relatorio.RelatorioDto
 import com.example.refeicoes.ui.theme.GREEN
@@ -37,9 +35,9 @@ import com.example.refeicoes.R
 import java.io.File
 import java.io.FileOutputStream
 import java.time.ZonedDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import android.util.Log
 import androidx.compose.material.icons.filled.Share
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -67,6 +65,16 @@ fun ListaRelatorioScreen(
     )
 
     val context = LocalContext.current
+    
+    // Ordenar relatórios por data (mais recentes primeiro)
+    val relatoriosOrdenados = relatorios.sortedByDescending { relatorio ->
+        try {
+            ZonedDateTime.parse(relatorio.data)
+        } catch (e: Exception) {
+            ZonedDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault()) // Coloca datas inválidas no final
+        }
+    }
+    
     Scaffold(
         containerColor = WHITE,
         topBar = {
@@ -116,7 +124,7 @@ fun ListaRelatorioScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            items(relatorios) { relatorio ->
+            items(relatoriosOrdenados) { relatorio ->
                 val imagemSorteada = remember { imagens.random() }
 
                 Row(
