@@ -31,13 +31,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.refeicoes.api.BaseCallback
-import com.example.refeicoes.api.RetrofitClient
+import com.example.refeicoes.api.RetrofitInstance
+import com.example.refeicoes.api.network.BaseCallback
 import com.example.refeicoes.ui.theme.GREEN
 import com.example.refeicoes.ui.theme.plataformaFontBlack
 import com.example.refeicoes.componentes.Dialog
-import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordRequest
-import com.example.refeicoes.api.model.auth.ResetarSenha.ResetPasswordResponse
+import com.example.refeicoes.model.auth.ResetarSenha.ResetPasswordRequest
+import com.example.refeicoes.model.auth.ResetarSenha.ResetPasswordResponse
 import retrofit2.Response
 
 
@@ -140,7 +140,7 @@ fun AlterarSenha( navController: NavController ){
             PressButtom(
                 onClick = {
                     val request = ResetPasswordRequest(email = email, code = code.toInt(), senha = senha)
-                    RetrofitClient.apiService.resetPassword(request)
+                    RetrofitInstance.api(context).resetPassword(request)
                         .enqueue(object : BaseCallback<ResetPasswordResponse>() {
                             override fun onSuccess(response: Response<ResetPasswordResponse>) {
                                 println("Sucesso!")
@@ -148,7 +148,11 @@ fun AlterarSenha( navController: NavController ){
                                     context,
                                     "Sua senha foi alterada com sucesso!",
                                     Toast.LENGTH_LONG
+
                                 ).show()
+                                navController.navigate("loginScreen") {
+                                    popUpTo("alterarSenha") { inclusive = true }
+                                }
                             }
                             override fun onError(errorMessage: String) {
                                 Toast.makeText(
