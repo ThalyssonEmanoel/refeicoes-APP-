@@ -23,7 +23,6 @@ import com.example.refeicoes.screen.AlterarSenha
 import com.example.refeicoes.screen.RecuperarSenha
 
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
