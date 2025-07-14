@@ -55,13 +55,19 @@ class MainActivity : ComponentActivity() {
                         RelatorioScreen(navController = navController, viewModel = viewModel)
                     }
                     composable(
-                        "listaRelatorioScreen/{relatoriosJson}",
-                        arguments = listOf(navArgument("relatoriosJson") { type = NavType.StringType })
+                        route = "listaRelatorioScreen/{relatoriosJson}/{inicio}/{termino}",
+                        arguments = listOf(
+                            navArgument("relatoriosJson") { type = NavType.StringType },
+                            navArgument("inicio") { type = NavType.StringType },
+                            navArgument("termino") { type = NavType.StringType }
+                        )
                     ) { backStackEntry ->
-                        val relatoriosJson = backStackEntry.arguments?.getString("relatoriosJson")
-                        val type = object : TypeToken<List<RelatorioDto>>() {}.type
-                        val relatorios: List<RelatorioDto> = Gson().fromJson(relatoriosJson, type)
-                        ListaRelatorioScreen(navController, relatorios)
+                        val relatoriosJson = backStackEntry.arguments?.getString("relatoriosJson") ?: "[]"
+                        val inicio = backStackEntry.arguments?.getString("inicio") ?: ""
+                        val termino = backStackEntry.arguments?.getString("termino") ?: ""
+
+                        val relatorios = Gson().fromJson(relatoriosJson, Array<RelatorioDto>::class.java).toList()
+                        ListaRelatorioScreen(navController, relatorios, inicio, termino)
                     }
                 }
             }
